@@ -1,0 +1,1345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clock Workshop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning for 8-year-olds, an old-fashioned clock shop they get to work in
+   IDEA a clockmaker's shop: wood sign, striped wallpaper, brass clocks, paper price tags, a workbench ticket
+   PICTURE a shop wall of clocks on the home screen (center clock shows the real time); a wooden wall-clock case around every problem clock
+   COLOUR deep green wallpaper, walnut wood, brass, ivory paper; blue hour hand and red minute hand kept for teaching
+   TYPE Fraunces (engraved-sign serif) for headings, Lexend (built for reading fluency) for text and all times
+   LAYOUT laptop: clock case left, ticket right; phone: clock, then ticket */
+:root{color-scheme:light;--wall:#22463d;--wall2:#264e44;--wood:#6a3d22;--wood2:#43250f;--brass:#d9aa45;--brass2:#9c6f1c;--cream:#fbefd5;--bg:#fffaf0;--paper:#f8eed6;--ink:#2a1d14;--soft:#6e5a45;--line:#dbc59b;--blue:#1f5fd6;--red:#d8342a;--sun:#ffc53a;--good:#1d7a45;--goodbg:#e2f2dc;--coach:#fff2c8;--coachline:#d9aa45}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--wall) repeating-linear-gradient(90deg,var(--wall) 0 34px,var(--wall2) 34px 68px);color:var(--ink);font:17px/1.5 Lexend,"Trebuchet MS",sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.1;letter-spacing:-.01em;margin:0}
+button{font:inherit;cursor:pointer}
+.wrap{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:0 auto}
+.top{background:var(--wood2) repeating-linear-gradient(180deg,var(--wood) 0 9px,#5e351c 9px 11px,var(--wood) 11px 22px,#73432a 22px 24px);color:var(--cream);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);border-bottom:6px solid var(--brass2);box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.top .wrap{display:flex;align-items:center;gap:14px;padding-block:12px;flex-wrap:wrap}
+.top h1{font-size:28px;margin-right:auto;flex:0 1 auto;background:var(--wood2);border:3px solid var(--brass);border-radius:10px;padding:4px 18px 6px;color:var(--brass);box-shadow:inset 0 0 0 2px var(--wood2),inset 0 0 0 4px var(--brass2)}
+.top .lvl{font-size:17px;flex:1;color:var(--cream)}
+.back{background:var(--brass);color:var(--wood2);border:0;border-radius:999px;padding:8px 16px;font-weight:700;box-shadow:inset 0 -3px 0 var(--brass2)}
+.dots{display:flex;gap:6px}
+.dots i{width:14px;height:14px;border-radius:50%;background:rgba(255,240,210,.25);display:block}
+.dots i.on{background:var(--cream)}
+.dots i.star{background:var(--sun)}
+.dots i.now{outline:3px solid var(--brass);outline-offset:2px}
+/* home */
+.scene{display:block;width:100%;height:clamp(190px,26vw,290px)}
+#home .wrap{padding-block:0 40px}
+.intro{color:var(--cream);margin:14px 0 16px}
+.intro p{margin:6px 0 0;max-width:62ch;opacity:.92}
+.intro h2{font-size:clamp(28px,4vw,40px)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:8px}
+@media(min-width:1100px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.card{position:relative;text-align:left;background:var(--paper);border:0;border-radius:6px 22px 22px 6px;padding:16px 18px 14px 16px;color:var(--ink);display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:start;box-shadow:0 5px 0 rgba(0,0,0,.28);transition:transform .15s}
+.card::after{content:"";position:absolute;right:14px;top:14px;width:12px;height:12px;border-radius:50%;background:var(--wall);box-shadow:0 0 0 3px var(--brass)}
+.card:nth-child(odd){transform:rotate(-.6deg)}
+.card:nth-child(even){transform:rotate(.5deg)}
+.card:hover,.card:focus-visible{transform:translateY(-3px) rotate(0);outline:3px solid var(--brass);outline-offset:2px}
+.card.locked{opacity:.55;cursor:default;background:#d9cfb8}
+.card.locked:hover{transform:none;outline:0}
+.card.locked b.num{background:#9b8f7a;box-shadow:none;color:#f3ead6}
+.card b.num{grid-row:span 4;width:46px;height:46px;border-radius:50%;background:var(--brass);color:var(--wood2);display:grid;place-items:center;font:600 23px Fraunces,Georgia,serif;box-shadow:inset 0 0 0 3px var(--brass2),0 2px 0 var(--brass2)}
+.card.done b.num{background:var(--good);color:#fff;box-shadow:inset 0 0 0 3px #145a32}
+.card .gp{font-size:13px;font-weight:700;color:var(--brass2);padding-right:22px}
+.card .nm{font-weight:700;font-size:19px;line-height:1.2;font-family:Fraunces,Georgia,serif}
+.card .bl{font-size:15px;color:var(--soft);line-height:1.35}
+.card .st{font-size:15px;color:var(--soft)}
+.card .st em{color:var(--sun);font-style:normal;letter-spacing:1px;-webkit-text-stroke:.5px var(--brass2)}
+.reset{margin-top:28px;background:none;border:0;color:var(--cream);opacity:.85;text-decoration:underline;font-size:15px;padding:6px 0}
+.reset+.reset{margin-left:18px}
+.confirm{margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px;color:var(--cream)}
+/* level indicator + check-in */
+.pill{background:var(--brass);color:var(--wood2);border:0;border-radius:999px;padding:7px 16px;font-size:16px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;box-shadow:inset 0 -3px 0 var(--brass2)}
+.pill b{font-family:Fraunces,Georgia,serif;font-weight:600}
+.banner{display:flex;gap:16px 24px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--wood) repeating-linear-gradient(180deg,var(--wood) 0 14px,#5e351c 14px 16px);color:var(--cream);border:4px solid var(--brass);border-radius:14px;padding:16px 20px;margin-bottom:18px;box-shadow:0 6px 0 rgba(0,0,0,.3)}
+.banner h3{font-size:23px;color:var(--brass)}
+.banner p{margin:4px 0 0;opacity:.9}
+.card.cur{outline:4px solid var(--sun);outline-offset:3px}
+.tag{white-space:nowrap;display:inline-block;margin-left:8px;border-radius:999px;padding:1px 8px;font-size:12px}
+.tag.here{background:var(--sun);color:var(--wood2)}
+.tag.ok{background:var(--goodbg);color:var(--good)}
+/* play */
+#play .wrap{padding-block:20px 30px}
+.stage{display:grid;gap:20px 28px;align-items:start}
+@media(min-width:760px){.stage.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.pic{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--wood2) repeating-linear-gradient(90deg,var(--wood) 0 18px,#5e351c 18px 20px,#704027 20px 40px);border:5px solid var(--brass2);border-radius:220px 220px 22px 22px;padding:22px 16px 16px;box-shadow:0 8px 0 rgba(0,0,0,.3)}
+.clock{width:min(100%,44vh,390px);height:auto;touch-action:none;user-select:none;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
+.clock.live{cursor:grab}
+.moved{font-size:15px;color:var(--cream);min-height:1.5em;text-align:center}
+.note{font-size:14px;color:var(--cream);opacity:.85;text-align:center;margin:0}
+.panel{background:var(--paper);border-radius:10px;padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 6px 0 rgba(0,0,0,.28);border-top:10px solid var(--brass)}
+.q{font-size:clamp(20px,2.4vw,26px);font-family:Fraunces,Georgia,serif;font-weight:500;line-height:1.3}
+.q strong{font-weight:600;white-space:nowrap}
+.ans{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ans input{width:2.6em;font:600 38px/1 Fraunces,Georgia,serif;text-align:center;padding:8px 4px;border:3px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.ans input.hr{border-color:var(--blue)}
+.ans input.mn{border-color:var(--red)}
+.ans input.wide{width:3.2em}
+.ans .colon{font:600 38px Fraunces,Georgia,serif}
+.ans .unit{font-size:20px;font-weight:700}
+.go{background:var(--brass);color:var(--wood2);border:0;border-radius:14px;padding:12px 26px;font:600 21px Fraunces,Georgia,serif;min-height:52px;box-shadow:inset 0 -4px 0 var(--brass2)}
+.go:active{transform:translateY(2px)}
+.go.next{background:var(--good);color:#fff;box-shadow:inset 0 -4px 0 #145a32}
+.go[disabled]{opacity:.45;cursor:default}
+.fb{border-radius:10px;padding:14px 16px;border:2px solid transparent;font-size:18px;line-height:1.45}
+.fb.coach{background:var(--coach);border-color:var(--coachline)}
+.fb.good{background:var(--goodbg);border-color:var(--good)}
+.fb b{display:block;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:20px;margin-bottom:2px}
+.fb .step{margin-top:6px}
+.tools{display:flex;gap:10px;flex-wrap:wrap}
+.tool{background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:6px 14px;color:var(--ink);font-size:15px;font-weight:700}
+.fig{width:100%;position:relative}
+.fig svg{display:block;width:100%}
+.nl{min-height:150px}
+.tl{min-height:150px;cursor:pointer;touch-action:manipulation}
+.full{grid-column:1/-1}
+.tlbox{background:var(--paper);border-radius:10px;padding:14px 10px;box-shadow:0 6px 0 rgba(0,0,0,.28);border-top:10px solid var(--brass)}
+.tlhint{font-size:15px;color:var(--soft);margin:4px 8px 0}
+svg text{font-family:Lexend,sans-serif}
+/* game room */
+#game .wrap{padding-block:20px 36px}
+#game .intro{margin-top:0}
+.card.gcard-home b.num,.gcard b.num{background:#d8342a;color:#fff;box-shadow:inset 0 0 0 3px #8f1f18}
+.card.gcard-home:not(.locked){background:#fff4cf}
+.gscore{font:600 20px Fraunces,Georgia,serif;color:var(--sun);white-space:nowrap}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.choice{font:600 34px Fraunces,Georgia,serif;padding:14px 8px;border-radius:14px;border:3px solid var(--line);background:var(--bg);color:var(--ink);box-shadow:inset 0 -4px 0 var(--line)}
+.choice:hover{border-color:var(--brass)}
+.choice.yes{background:var(--goodbg);border-color:var(--good);color:var(--good)}
+.choice.no{background:#fde2df;border-color:var(--red);color:var(--red)}
+.ticket{align-self:flex-start;font:500 22px Fraunces,Georgia,serif;padding:8px 18px;border-radius:8px;color:#fff;border:3px dashed rgba(255,255,255,.6)}
+.ticket.fwd{background:var(--good)}
+.ticket.bk{background:var(--blue)}
+.ghint{color:var(--cream);margin:0 0 12px}
+.mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:760px;margin:0 auto}
+@media(max-width:600px){.mgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.choice{font-size:28px}}
+.mcard{position:relative;aspect-ratio:1;border:0;padding:0;border-radius:12px;background:none}
+.mcard span{position:absolute;inset:0;border-radius:12px;display:grid;place-items:center;backface-visibility:hidden;transition:transform .35s;box-shadow:0 5px 0 rgba(0,0,0,.3)}
+.mcard .back{background:var(--wood) repeating-linear-gradient(45deg,var(--wood) 0 10px,#5e351c 10px 20px);border:4px solid var(--brass)}
+.mcard .front{background:var(--paper);transform:rotateY(180deg);border:4px solid var(--brass)}
+.mcard.up .back{transform:rotateY(180deg)}
+.mcard.up .front{transform:rotateY(0)}
+.mcard.got .front{border-color:var(--good);background:var(--goodbg)}
+.mcard .front b{font:600 clamp(24px,5vw,40px) Fraunces,Georgia,serif;color:var(--ink)}
+.mini{width:94%;height:94%}
+.solo{max-width:760px;margin:0 auto;width:100%}
+.wb{margin-top:8px;padding:10px 12px;border-radius:10px;background:#fff;border:2px dashed var(--soft)}
+/* time machine */
+.tm{position:relative;background:#18202c radial-gradient(circle at 12px 12px,#c9962f 0 3px,transparent 4px) 0 0/48px 48px;border:6px solid #c9962f;border-radius:28px;padding:14px 18px 0;box-shadow:0 10px 0 rgba(0,0,0,.35),inset 0 0 0 3px #7a5515;color:#e8f6ff;overflow:hidden}
+.tm-lights{display:flex;justify-content:space-between;gap:6px;padding:6px 10px 12px}
+.lt{width:16px;height:16px;border-radius:50%;background:var(--c);opacity:.3;animation:blink 1.2s var(--d) infinite;display:block}
+@keyframes blink{0%,100%{opacity:.25}50%{opacity:1;box-shadow:0 0 14px var(--c)}}
+.tm-body{display:grid;gap:18px 26px;align-items:center}
+@media(min-width:780px){.tm-body{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}}
+.tm-port{position:relative;display:grid;place-items:center;padding:24px 10px}
+.gear{position:absolute;animation:spin 9s linear infinite}
+.g1{width:42%;left:0;top:0}
+.g2{width:30%;right:2%;bottom:2%;animation-direction:reverse;animation-duration:6s}
+.g3{width:26%;right:4%;top:4%;animation-duration:7s}
+.ring{position:relative;width:min(100%,40vh,340px);aspect-ratio:1;border-radius:50%;background:#0b1018;box-shadow:0 0 0 10px #c9962f,0 0 0 16px #7a5515,0 0 30px 18px rgba(63,210,255,.25);display:grid;place-items:center}
+.ring .clock{width:92%;position:relative;transition:transform .4s}
+.vortex{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(#6a4cff 0 15deg,#3fd2ff 15deg 30deg,#ff4ecf 30deg 45deg);opacity:0;transition:opacity .3s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tm-ctrl{display:flex;flex-direction:column;gap:10px;padding-bottom:10px}
+.tm-row{display:grid;grid-template-columns:auto 1fr;gap:12px}
+.tm-label{font:600 13px Fraunces,Georgia,serif;letter-spacing:.06em;color:#c9962f;display:block;margin-bottom:2px}
+.led{background:#05080c;border:3px solid #3a4658;border-radius:10px;padding:6px 14px;font:600 30px Fraunces,Georgia,serif;color:#ffb53a;text-shadow:0 0 10px rgba(255,181,58,.8);white-space:nowrap}
+.led.jump{font-size:24px;padding-block:10px}
+.led.fwd{color:#4ef08a;text-shadow:0 0 10px rgba(78,240,138,.8)}
+.led.bk{color:#3fd2ff;text-shadow:0 0 10px rgba(63,210,255,.8)}
+.chev{display:inline-block;animation:nudge .8s ease-in-out infinite}
+.chev.b{animation-name:nudgeb}
+@keyframes nudge{50%{transform:translateX(6px)}}
+@keyframes nudgeb{50%{transform:translateX(-6px)}}
+.tmk .choice{background:#223044;color:#c9f6ff;border:3px solid #3fd2ff;box-shadow:0 0 12px rgba(63,210,255,.35),inset 0 -5px 0 #142030;font-size:32px}
+.tmk .choice:hover{background:#2b3d57;box-shadow:0 0 20px rgba(63,210,255,.7),inset 0 -5px 0 #142030}
+.tmk .choice.yes{background:#123a24;border-color:#4ef08a;color:#4ef08a;box-shadow:0 0 22px rgba(78,240,138,.8)}
+.tmk .choice.no{background:#3a1414;border-color:#ff5a4e;color:#ff8a80}
+.tm-stats{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:flex-end}
+.tm-stats b{font:600 22px Fraunces,Georgia,serif;color:#fff}
+.cells{display:flex;gap:5px}
+.cells i{width:22px;height:30px;border-radius:5px;border:2px solid #4ef08a;display:block;opacity:.35}
+.cells i.on{background:#4ef08a;opacity:1;box-shadow:0 0 10px #4ef08a}
+.tm-msg{border-radius:10px;padding:10px 14px;font:500 19px Fraunces,Georgia,serif}
+.tm-msg.good{background:rgba(78,240,138,.15);color:#7dffb0;border:2px solid #4ef08a}
+.tm-msg.big{font-size:24px;text-align:center}
+.tm-msg.bad{background:rgba(255,90,78,.15);color:#ffb3ad;border:2px solid #ff5a4e}
+.tm-msg b{color:#fff}
+.tm-base{display:flex;justify-content:space-around;align-items:flex-end;height:36px;margin:0 -18px;background:#0f151e;border-top:4px solid #7a5515;position:relative}
+.pipe{width:18px;height:46px;background:#c9962f;border-radius:6px 6px 0 0;box-shadow:inset -5px 0 0 #7a5515;display:block}
+.puff{position:absolute;bottom:20px;width:26px;height:26px;border-radius:50%;background:rgba(220,230,240,.7);opacity:0;display:block}
+.p1{left:22%}.p2{left:50%}.p3{left:76%}
+.warp .lt{animation-duration:.16s}
+.warp .gear{animation-duration:.6s}
+.warp .vortex{opacity:.95;animation:spin .5s linear infinite}
+.warp .ring .clock{transform:scale(.82) rotate(-10deg)}
+.warp .ring{box-shadow:0 0 0 10px #c9962f,0 0 0 16px #7a5515,0 0 60px 30px rgba(176,124,255,.7)}
+.warp .tm-body,.fail .tm-body{animation:shake .1s 10}
+@keyframes shake{25%{transform:translate(-4px,2px)}75%{transform:translate(4px,-2px)}}
+.fail .lt{--c:#ff3b30!important;animation-duration:.22s}
+.fail .gear{animation-play-state:paused}
+.fail .puff{animation:puff 1.4s ease-out infinite}
+.fail .p2{animation-delay:.3s}.fail .p3{animation-delay:.6s}
+@keyframes puff{0%{opacity:.8;transform:translateY(0) scale(.6)}100%{opacity:0;transform:translateY(-90px) scale(2.2)}}
+@media(prefers-reduced-motion:reduce){.tm *{animation:none!important;transition:none!important}.lt{opacity:.8}}
+@media(max-width:600px){.led{font-size:24px}.led.jump{font-size:19px}.tmk .choice{font-size:26px}.lt{width:11px;height:11px}.tm{padding-inline:12px}}
+/* full screen + fit without scrolling */
+.fs{background:rgba(0,0,0,.25);color:var(--cream);border:2px solid var(--brass);border-radius:999px;padding:6px 14px;font-size:15px;font-weight:700;white-space:nowrap}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:9;max-width:min(560px,92vw);background:var(--wood2);color:var(--cream);border:3px solid var(--brass);border-radius:14px;padding:12px 16px;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.top h1+.pill{margin-left:auto}
+#nlBox .nl{min-height:130px}
+#nlBox{background:var(--bg);border-radius:10px;border:2px solid var(--line)}
+.tm-ctrl{background:rgba(8,12,18,.55);border-radius:16px;padding:12px 14px}
+.mgrid{max-width:min(760px,calc((100vh - 170px) * 4 / 3))}
+@media(max-height:1300px) and (min-width:700px){
+ .scene{height:min(26vh,240px)}
+ .intro{margin:6px 0 10px}.intro h2{font-size:28px}.intro p{font-size:15px}
+ .banner{padding:10px 16px;margin-bottom:12px}.banner h3{font-size:20px}.banner .go{min-height:44px;padding:8px 18px;font-size:18px}
+ .cards{gap:12px}.card{padding:10px 14px;gap:2px 12px}.card .bl{display:none}.card b.num{grid-row:span 3;width:50px;height:50px;font-size:25px}
+ .reset{margin-top:10px}
+ #play .wrap,#game .wrap{padding-block:12px 12px}
+ .pic{padding:14px 12px 10px}
+ .clock{width:min(100%,calc(100vh - 290px),390px)}
+ .panel{padding:16px 18px;gap:10px}
+ .q{font-size:22px}
+ .ans input,.ans .colon{font-size:32px}
+ .fb{font-size:16px;padding:10px 14px}.fb b{font-size:18px}
+ .go{min-height:46px;padding:8px 22px;font-size:19px}
+ .ring{width:min(100%,calc(100vh - 360px),330px)}
+ .tm-lights{padding:2px 10px 8px}.tm-port{padding:14px 8px}
+ .led{font-size:26px;padding:4px 12px}.led.jump{font-size:21px;padding-block:7px}
+ .tmk .choice,.choice{font-size:28px;padding:10px 8px}
+ .sheet{padding:20px}
+ #done .wrap{padding-block:20px}
+}
+@media(max-height:720px) and (min-width:700px){.scene{height:min(19vh,160px)}.intro p{display:none}.intro{margin:4px 0 8px}}
+.tm-port{flex-direction:column;gap:14px}
+.tm-drag{position:relative;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;font:500 15px Lexend,sans-serif;color:#9ff7ff}
+.tm-reset{background:#223044;color:#c9f6ff;border:1px solid #3fd2ff;border-radius:999px;padding:5px 12px;font:500 14px Lexend,sans-serif}
+.ring .clock.live{cursor:grab;touch-action:none}
+.bl-wrap{position:relative;height:calc(100vh - 110px);min-height:420px;border-radius:16px;overflow:hidden;border:3px solid #c9962f;box-shadow:0 12px 26px rgba(0,0,0,.35);background:#0a0f24;touch-action:none}
+.bl-wrap canvas{display:block;cursor:crosshair}
+.bl-over{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;background:radial-gradient(ellipse at center,rgba(28,18,56,.75),rgba(10,15,36,.92));color:#fff;padding:20px}
+.bl-over h2{font-size:clamp(36px,6vw,60px);color:#ffc53a;text-shadow:0 0 24px rgba(255,197,58,.6)}
+.bl-over p{max-width:44ch;margin:0;font-size:18px}
+.bl-keys{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;color:#9ff7ff;font-size:15px}
+kbd{display:inline-block;min-width:26px;padding:2px 7px;margin:0 2px;border-radius:6px;background:#223044;border:1px solid #3fd2ff;color:#fff;font:600 14px Lexend,sans-serif}
+.ctool{position:fixed;inset:0;z-index:20;background:rgba(8,12,10,.72);display:grid;place-items:center;padding:16px}
+.ct-box{background:var(--paperg);border:1px solid #c8ab72;border-radius:16px;box-shadow:inset 0 0 0 5px #fdf8ec,inset 0 0 0 6px #dcc48f,0 20px 50px rgba(0,0,0,.5);padding:16px 20px 18px;display:grid;justify-items:center;gap:10px;max-height:calc(100vh - 32px);width:min(760px,100%)}
+.ct-head{display:flex;justify-content:space-between;align-items:center;width:100%;gap:12px}
+.ct-head h3{font-size:26px}
+.ct-x{min-height:40px;padding:6px 14px;font-size:16px}
+.ct-case{background:linear-gradient(90deg,#4a2914,#6a3d22 30%,#74452a 50%,#6a3d22 70%,#4a2914);border-radius:50%;padding:12px;box-shadow:inset 0 0 0 3px #c9962f,0 10px 20px rgba(0,0,0,.3)}
+.ct-clock{width:min(calc(100vh - 260px),78vw,560px);cursor:grab;touch-action:none}
+.ct-dig{font:600 36px Lexend,sans-serif;color:var(--ink);min-height:1.1em;line-height:1}
+.ct-row{display:flex;gap:10px 20px;flex-wrap:wrap;justify-content:center;align-items:center;font-size:16px}
+.ct-row input{width:20px;height:20px;vertical-align:-4px;accent-color:#9c6f1c}
+.ct-note{margin:0;font-size:14px;color:var(--soft)}
+.key{width:34px;height:17px;stroke:#5b4a33;opacity:.45;flex:none}
+.key.on{stroke:#e5b54c;opacity:1;filter:drop-shadow(0 0 4px rgba(255,200,80,.7))}
+.keyline{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0 0}
+.keyline span{margin-left:6px;font-size:15px}
+.keyprize .key{width:110px;height:55px;animation:keyspin 1.2s ease-out}
+@keyframes keyspin{0%{transform:scale(.2) rotate(-180deg);opacity:0}70%{transform:scale(1.15) rotate(10deg)}100%{transform:none}}
+.door{grid-column:auto;display:grid;gap:6px;text-align:left;border:1px solid #8a6418;border-radius:14px;padding:14px 16px;color:var(--cream);background:radial-gradient(ellipse at 50% -20%,rgba(255,210,120,.25),transparent 60%),repeating-linear-gradient(90deg,rgba(0,0,0,.12) 0 2px,transparent 2px 22px),var(--walnut);box-shadow:inset 0 0 0 3px #3b200f,inset 0 0 0 4px #c9962f,0 10px 22px rgba(0,0,0,.3);font-family:Lexend,sans-serif;position:relative;overflow:hidden}
+.door::before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent 0 80%,rgba(255,215,120,.22) 88%,transparent 96%);animation:sweep 4s linear infinite;pointer-events:none}
+@keyframes sweep{to{transform:rotate(360deg)}}
+.door-top{display:flex;justify-content:space-between;align-items:center;position:relative}
+.door-top b{font:600 22px Fraunces,Georgia,serif;color:#f1d58a}
+.door-top em{font-style:normal;background:#4ef08a;color:#0f3b22;border-radius:999px;padding:1px 10px;font-weight:600;font-size:14px}
+.lock{font-size:24px;display:inline-block;animation:wiggle 2.4s ease-in-out infinite}
+@keyframes wiggle{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-14deg)}90%{transform:rotate(12deg)}95%{transform:rotate(-6deg)}}
+.door-games{font-size:13px;opacity:.9;position:relative}
+.door-msg{font-size:14px;color:#ffd77a;position:relative}
+.door .keyline{margin:2px 0;position:relative}
+.door .key{width:26px;height:13px;stroke:#a08a62}
+.door .key.on{stroke:#f1d58a}
+.pk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}
+.pk{background:#18202c;color:#e8f6ff;border:2px solid #3fd2ff;border-radius:12px;padding:12px 14px;display:grid;gap:4px;box-shadow:0 0 16px rgba(63,210,255,.25)}
+.pk b{font:600 19px Lexend,sans-serif;color:#ffc53a}
+.pk span{font-size:15px;opacity:.9}
+@media(max-width:600px){.pk-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.door::before,.lock,.keyprize .key{animation:none}}
+.qs{position:relative;height:calc(100vh - 110px);min-height:460px;display:grid;grid-template-rows:minmax(0,1fr) auto;border-radius:16px;overflow:hidden;border:3px solid #c9962f;box-shadow:0 12px 26px rgba(0,0,0,.35);background:#18202c}
+.qs-stage{position:relative;min-height:0}
+.qs-stage canvas{display:block}
+.qs-panel{background:#18202c;color:#e8f6ff;padding:10px 16px 14px;border-top:3px solid #c9962f}
+.qs-panel .fb{color:#3a2a14}.qs-panel .fb b{color:#7a2a12}
+.qs-bars{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:end;font:500 14px Lexend,sans-serif;margin-bottom:8px}
+.qs-bars b{font-weight:600}
+.hp{height:12px;border-radius:6px;background:#2b3446;overflow:hidden;margin:3px 0}
+.hp i{display:block;height:100%;background:linear-gradient(90deg,#4ef08a,#9df5be);transition:width .4s}
+.hp.foe i{background:linear-gradient(90deg,#ff5a4e,#ff9b8f)}
+.qs-gears{color:#ffc53a;font-weight:600;white-space:nowrap}
+.qs-q{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.qs-clock{width:min(150px,22vh)}
+.qs-ask .q{color:#fff;font-size:20px;margin-bottom:8px}
+.qs-ask .q strong{color:#ffc53a}
+.qs-ch{grid-template-columns:repeat(4,minmax(0,1fr))}
+.qs-ch .choice{background:#223044;color:#c9f6ff;border:2px solid #3fd2ff;box-shadow:inset 0 -4px 0 #142030;font-size:26px;padding:8px}
+.qs-ch .choice:hover{background:#2b3d57}
+.qs-ch .choice.yes{background:#123a24;border-color:#4ef08a;color:#4ef08a}
+.qs-ch .choice.no{background:#3a1414;border-color:#ff5a4e;color:#ff8a80}
+.qs-ask .tool{margin-top:8px}
+.qs-shop h3{color:#ffc53a;font-size:22px}
+.qs-shop p{margin:2px 0 8px}
+.qs-items{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.qs-item{display:grid;gap:2px;text-align:left;background:#223044;color:#e8f6ff;border:2px solid #c9962f;border-radius:12px;padding:10px 12px;font:500 14px Lexend,sans-serif}
+.qs-item b{font-size:16px}
+.qs-item em{font-style:normal;color:#ffc53a;font-weight:600}
+.qs-item[disabled]{opacity:.4;cursor:default}
+@media(max-width:700px){.qs-ch,.qs-items{grid-template-columns:repeat(2,minmax(0,1fr))}.qs-q{grid-template-columns:1fr}.qs-clock{width:110px;margin:0 auto}}
+.lamp{margin:0 6px 0 16px;width:34px;height:34px;border-radius:50%;flex:none;border:2px solid #3a2414;background:radial-gradient(circle at 35% 30%,#8a8a8a,#4a4a4a);box-shadow:inset 0 -2px 3px rgba(0,0,0,.4)}
+.lamp.green{background:radial-gradient(circle at 35% 30%,#b9ffcf,#22c55e 55%,#127a38);box-shadow:0 0 14px 4px rgba(34,197,94,.75)}
+.lamp.yellow{background:radial-gradient(circle at 35% 30%,#fff3b0,#facc15 55%,#a7820a);box-shadow:0 0 14px 4px rgba(250,204,21,.75)}
+.lamp.red{background:radial-gradient(circle at 35% 30%,#ffc2bd,#ef4444 55%,#991b1b);box-shadow:0 0 14px 4px rgba(239,68,68,.8);animation:lampPulse 1.6s ease-in-out infinite}
+@keyframes lampPulse{50%{box-shadow:0 0 22px 8px rgba(239,68,68,.95)}}
+/* done */
+#done .wrap{padding-block:36px}
+.sheet{max-width:640px;margin:0 auto;background:var(--paper);border-radius:10px;border-top:12px solid var(--brass);box-shadow:0 8px 0 rgba(0,0,0,.3);padding:28px 22px;display:grid;justify-items:center;text-align:center;gap:14px}
+.bigstars{font-size:46px;letter-spacing:4px;color:var(--sun);-webkit-text-stroke:1px var(--brass2)}
+.bigstars span{color:var(--line);-webkit-text-stroke:0}
+.sheet p{max-width:46ch;margin:0;font-size:19px}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.ghost{background:var(--bg);color:var(--ink);border:2px solid var(--line);box-shadow:none}
+@media(max-width:600px){.pill{order:4}.pill .pn{display:none}.top h1{font-size:22px}.top .lvl{font-size:15px}.dots{order:3;width:100%;justify-content:center}.clock{width:min(84%,44vh,390px)}.ans input{font-size:32px}.panel{padding:16px}.pic{border-radius:160px 160px 18px 18px}}
+@media(prefers-reduced-motion:no-preference){.pop{animation:pop .35s ease-out}@keyframes pop{0%{transform:scale(.96);opacity:.4}100%{transform:none;opacity:1}}}
+
+/* ---- premium polish ---- */
+:root{--brassg:linear-gradient(180deg,#f4dc97 0%,#dcae4e 42%,#b5862c 75%,#d9ad52 100%);--walnut:linear-gradient(180deg,#5b331c,#3b200f);--paperg:linear-gradient(180deg,#fdf8ec,#f4e9d0)}
+body{background:radial-gradient(ellipse at 50% 0%,rgba(255,240,200,.10),transparent 60%),radial-gradient(ellipse at 50% 120%,rgba(0,0,0,.45),transparent 60%),repeating-linear-gradient(90deg,#1e3b33 0 46px,#21423a 46px 47px,#1e3b33 47px 92px,#1b362f 92px 93px);background-color:#1e3b33;background-attachment:fixed;font-weight:400;letter-spacing:.005em}
+h1,h2,h3{font-weight:600;letter-spacing:-.015em;font-variation-settings:"opsz" 72}
+.top{background:radial-gradient(ellipse at 30% -40%,rgba(255,220,170,.16),transparent 60%),repeating-linear-gradient(180deg,rgba(0,0,0,.07) 0 2px,transparent 2px 7px),var(--walnut);border-bottom:0;box-shadow:inset 0 -3px 0 #b5862c,inset 0 -4px 0 #f1d58a,0 6px 18px rgba(0,0,0,.35)}
+.top h1{background:var(--brassg);color:#3a210d;border:1px solid #8a6418;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 0 0 3px rgba(255,240,200,.35),0 2px 6px rgba(0,0,0,.35);text-shadow:0 1px 0 rgba(255,245,215,.6);font-size:26px;padding:5px 20px 7px;border-radius:6px}
+.back,.pill,.go{background:var(--brassg);color:#3a210d;border:1px solid #8a6418;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 3px 0 #7a5515,0 6px 12px rgba(0,0,0,.25);text-shadow:0 1px 0 rgba(255,245,215,.5)}
+.go{font-family:Lexend,sans-serif;font-weight:600;letter-spacing:.01em;border-radius:12px}
+.go:hover,.back:hover,.pill:hover{filter:brightness(1.06)}
+.go.next{background:linear-gradient(180deg,#3aa266,#1d7a45 60%,#16643a);color:#fff;border-color:#0f4d2b;text-shadow:0 1px 0 rgba(0,0,0,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 0 #0f4d2b,0 6px 12px rgba(0,0,0,.25)}
+.ghost{background:var(--paperg);color:var(--ink);border:1px solid #cbb07a;text-shadow:none;box-shadow:0 3px 0 #cbb07a}
+.fs{border:1px solid rgba(241,213,138,.7);background:rgba(0,0,0,.22);font-family:Lexend,sans-serif;font-weight:500}
+.card,.card:nth-child(odd),.card:nth-child(even){transform:none;background:var(--paperg);border:1px solid #c8ab72;border-radius:14px;box-shadow:inset 0 0 0 4px #fdf8ec,inset 0 0 0 5px #dcc48f,0 10px 22px rgba(0,0,0,.28);padding:16px 18px 14px}
+.card:hover,.card:focus-visible{transform:translateY(-2px);outline:2px solid #f1d58a;outline-offset:3px}
+.card.locked{background:linear-gradient(180deg,#e4dcc8,#d6ccb4)}
+.card::after{right:16px;top:16px;width:10px;height:10px;background:var(--brassg);box-shadow:inset 0 0 0 2px #8a6418}
+.card b.num{background:var(--brassg);color:#3a210d;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 0 0 2px #8a6418,0 2px 4px rgba(0,0,0,.25);font-family:Fraunces,Georgia,serif;font-weight:700}
+.card.done b.num{background:linear-gradient(180deg,#3aa266,#1d7a45 60%,#16643a);color:#fff;box-shadow:inset 0 0 0 2px #0f4d2b,0 2px 4px rgba(0,0,0,.25)}
+.card .gp{font-family:Lexend,sans-serif;font-size:12px;letter-spacing:.04em;color:#9c6f1c;font-weight:500}
+.card .nm{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:20px}
+.banner{background:radial-gradient(ellipse at 20% -30%,rgba(255,220,170,.18),transparent 60%),var(--walnut);border:1px solid #8a6418;box-shadow:inset 0 0 0 3px #3b200f,inset 0 0 0 4px #c9962f,0 10px 22px rgba(0,0,0,.3);border-radius:14px}
+.banner h3{color:#f1d58a}
+.panel,.sheet,.tlbox{background:var(--paperg);border-top:0;border:1px solid #c8ab72;border-radius:14px;box-shadow:inset 0 0 0 5px #fdf8ec,inset 0 0 0 6px #dcc48f,0 12px 26px rgba(0,0,0,.3)}
+.panel{padding:24px 26px}
+.q{font-family:Fraunces,Georgia,serif;font-weight:500;font-variation-settings:"opsz" 40}
+.q strong{font-family:Lexend,sans-serif;font-weight:600}
+.pic{background:radial-gradient(ellipse at 50% 20%,rgba(255,220,170,.18),transparent 55%),repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 1px,transparent 1px 13px),linear-gradient(90deg,#4a2914,#6a3d22 30%,#74452a 50%,#6a3d22 70%,#4a2914);border:1px solid #8a6418;box-shadow:inset 0 0 0 4px #3b200f,inset 0 0 0 6px #c9962f,0 14px 28px rgba(0,0,0,.35)}
+.ans input{font-family:Lexend,sans-serif;font-weight:600;background:#fffdf7;border-width:2px;box-shadow:inset 0 2px 4px rgba(0,0,0,.08)}
+.ans .colon{font-family:Lexend,sans-serif}
+.fb{border:0;border-left:5px solid;border-radius:10px;box-shadow:0 2px 0 rgba(0,0,0,.05)}
+.fb.coach{border-left-color:#c9962f;background:#fff5d8}
+.fb.good{border-left-color:var(--good)}
+.fb b{font-family:Fraunces,Georgia,serif;font-weight:600}
+.tool{font-family:Lexend,sans-serif;font-weight:500;background:#fffdf7;border:1px solid #cbb07a}
+.choice,.mcard .front b,.led,.gscore,.tm-stats b,.tm-msg{font-family:Lexend,sans-serif}
+.choice{font-weight:600;border-width:2px}
+.tm-label{font-family:Lexend,sans-serif;font-weight:500;letter-spacing:.08em}
+.tag{font-family:Lexend,sans-serif;font-weight:500}
+.intro h2{font-weight:600;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.bigstars{-webkit-text-stroke:1px #8a6418}
+.mcard .back{background:radial-gradient(circle at 50% 50%,#f1d58a 0 9px,#8a6418 10px 12px,transparent 13px),repeating-linear-gradient(45deg,#5b331c 0 9px,#4a2914 9px 18px);border:3px solid #c9962f;box-shadow:inset 0 0 0 3px #3b200f,0 6px 12px rgba(0,0,0,.3)}
+.mcard .front{background:var(--paperg);border:3px solid #c9962f}
+
+.card b.num,.card.done b.num{width:56px;height:56px;font:600 28px/1 Lexend,sans-serif!important;align-self:center;display:grid;place-items:center;padding:0 0 2px;letter-spacing:0}
+.card .gp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .st{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct-clock{width:min(calc(100vh - 300px),78vw,560px)}
+@media(max-height:1300px) and (min-width:700px){.card .nm{font-size:18px}.card b.num,.card.done b.num{width:50px;height:50px;font-size:25px!important}.card .st{font-size:14px}.door{padding:10px 14px;gap:3px}.door-games{display:none}.banner .keyline{margin-top:4px}.intro{display:none}#home .wrap{padding-top:10px}.banner p{font-size:15px}.banner h3{font-size:19px}}
+</style>
+
+<header class="top"><div class="wrap" id="topbar"><h1>Clock Workshop</h1></div></header>
+
+<div class="toast" id="toast" hidden role="status"></div>
+<div class="ctool" id="ctool" hidden></div>
+<main id="home"><svg class="scene" id="scene" viewBox="0 0 1200 280" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><div class="wrap">
+  <div class="intro">
+    <div><h2>Welcome to the clock shop!</h2>
+    <p>Every clockmaker starts with a check-in. Then work through the levels in order. If you get stuck, read the coaching tip and try again. Stars mean you got it on your first try.</p></div>
+  </div>
+  <div id="groups"></div>
+  <button class="reset" id="retake" hidden>Take the check-in again</button>
+  <button class="reset" id="resetBtn">Start over (clear my stars)</button>
+  <div class="confirm" id="confirmBox" hidden>Clear all stars on this Chromebook?
+    <button class="go" id="yesReset" style="font-size:16px;padding:8px 16px;min-height:0">Yes, clear</button>
+    <button class="go ghost" id="noReset" style="font-size:16px;padding:8px 16px;min-height:0">Keep them</button></div>
+</div></main>
+
+<main id="play" hidden><div class="wrap"><div class="stage" id="stage"></div></div></main>
+
+<main id="game" hidden><div class="wrap" id="gbox"></div></main>
+
+<main id="done" hidden><div class="wrap"><div class="sheet" id="doneBox"></div></div></main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[R(0,a.length-1)];
+const pad=m=>String(m).padStart(2,'0');
+const norm=t=>((t%720)+720)%720;
+const H=t=>{const h=Math.floor(norm(t)/60);return h===0?12:h};
+const M=t=>((t%60)+60)%60;
+const T=(h,m)=>(h%12)*60+m;
+const fmt=t=>H(t)+':'+pad(M(t));
+const wrapD=d=>{d=norm(d);return d>360?d-720:d};
+const nextH=h=>h%12+1, prevH=h=>(h+10)%12+1;
+const PER=8;
+
+/* ---------- problem generators ---------- */
+const NAMES=['Maya','Leo','Ava','Mateo','Zoe','Eli','Nora','Sam','Lucia','Owen','Iris','Jalen'];
+const FWD=[(n,a,b)=>`${n} starts reading at ${a} and reads for ${b}. What time is ${n} done reading?`,(n,a,b)=>`${n} starts a puzzle at ${a} and works on it for ${b}. What time does ${n} finish?`,(n,a,b)=>`Recess starts at ${a}. It lasts ${b}. What time does recess end?`,(n,a,b)=>`${n} starts walking the dog at ${a} and walks for ${b}. What time is ${n} back home?`];
+const BACK=[['Lunch ends at','Lunch lasts','What time did lunch start?'],['The movie ends at','The movie lasts','What time did the movie start?'],['Soccer practice ends at','Practice lasts','What time did practice start?'],['Art class ends at','Art class lasts','What time did art class start?']];
+const LONG=[['Music class starts at','ends at','How long is music class?'],['The bus leaves at','gets to school at','How long is the bus ride?'],['Library time starts at','ends at','How long is library time?']];
+
+function genFwd(cross){
+  for(;;){const h=R(1,12);
+    if(!cross){const sm=pick([0,5,10,15,20,25,30,35,40,45]);const e=R(2,18);if(sm+e<60)return{kind:'fwd',s:T(h,sm),e}}
+    else{const sm=pick([30,35,40,45,50,55,25,42,48,36]);const e=pick([10,15,20,25,30,35,40,45,13,17,22,28,34,47]);if(sm+e>60&&sm+e<120)return{kind:'fwd',s:T(h,sm),e}}}
+}
+function genBack(i){
+  for(;;){const h=R(1,12),em=pick([0,5,10,15,20,25,30,35,40,45,50,12,18,24,33,8]);const e=pick([5,10,15,20,25,30,35,40,45,12,16,23]);
+    const cross=em<e; if((i%3===0)===!cross&&e<=55)return{kind:'back',end:T(h,em),e}}
+}
+const LEVELS=[
+ {g:'Read the clock',name:'Read to 5 minutes',bl:'The long hand points right at a number. Count by 5s.',gen:()=>({kind:'read',t:T(R(1,12),5*R(0,11))})},
+ {g:'Read the clock',name:'Read to the minute',bl:'Count by 5s, then count the little marks by 1s.',gen:()=>{let m;do m=R(1,59);while(m%5===0&&Math.random()<.85);return{kind:'read',t:T(R(1,12),m)}}},
+ {g:'Read the clock',name:'Show the time',bl:'Move the hands to match the time, like your student clock.',gen:i=>{const L=[T(3,30),T(5,15),T(7,45)];if(i<3)return{kind:'set',t:L[i]};return{kind:'set',t:T(R(1,12),i<5?5*R(0,11):R(0,59))}}},
+ {g:'Elapsed time',name:'Minutes later',bl:'Start at a time and count on. You will not pass the hour.',gen:i=>{if(i<3){for(;;){const h=R(1,9),e=R(2,18);if(5*h+e<60)return{kind:'fwd',s:T(h,5*h),e,spin:true}}}return genFwd(false)}},
+ {g:'Elapsed time',name:'Crossing the hour',bl:'Jump to the next hour first, then jump the rest.',gen:i=>i===0?{kind:'fwd',s:T(9,30),e:45}:genFwd(true)},
+ {g:'Elapsed time',name:'Going back in time',bl:'Know the end time? Jump backward to find the start.',gen:genBack},
+ {g:'Elapsed time',name:'Time stories',bl:'Later, earlier, or how long? Read carefully.',gen:i=>{const k=i%3;if(k===0)return{...genFwd(Math.random()<.6),story:true};if(k===1)return{...genBack(i+R(0,2)),story:true};
+   for(;;){const s=T(R(1,12),pick([0,10,15,20,30,35,40,45,50,55,25])),d=pick([10,15,20,25,30,35,40,45,50,18,27]);return{kind:'long',s,d,story:true}}}}
+];
+
+/* ---------- storage (per Chromebook, optional) ---------- */
+const KEY='clockWorkshop.v2';
+let prog={};
+try{prog=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){prog={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(prog))}catch(e){}};
+
+/* ---------- clock drawing ---------- */
+function clockMarkup(){
+  let t='';
+  for(let i=0;i<60;i++){const a=i*6*Math.PI/180,big=i%5===0,r1=big?82:87;
+    t+=`<line x1="${(Math.sin(a)*r1).toFixed(1)}" y1="${(-Math.cos(a)*r1).toFixed(1)}" x2="${(Math.sin(a)*92).toFixed(1)}" y2="${(-Math.cos(a)*92).toFixed(1)}" stroke="#2a1d14" stroke-width="${big?3:1.3}" class="tk" data-i="${i}"/>`}
+  let n='';
+  for(let i=1;i<=12;i++){const a=i*30*Math.PI/180;n+=`<text x="${(Math.sin(a)*68).toFixed(1)}" y="${(-Math.cos(a)*68+8).toFixed(1)}" text-anchor="middle" font-size="23" font-weight="700" fill="#2a1d14" font-family="Fraunces,Georgia,serif" font-weight="700">${i}</text>`}
+  let f='';
+  for(let i=0;i<12;i++){const a=i*30*Math.PI/180;f+=`<text x="${(Math.sin(a)*48).toFixed(1)}" y="${(-Math.cos(a)*48+4.5).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#d8342a">${i===0?':00':i*5}</text>`}
+  return `<circle r="108" fill="#9c6f1c"/><circle r="104" fill="#d9aa45"/><circle r="99.5" fill="#f3d38a"/><circle r="97" fill="#fffaf0" stroke="#9c6f1c" stroke-width="1.5"/><path class="wedge" fill="#1f5fd6" fill-opacity=".16"/>${t}${n}<g class="fives" style="display:none">${f}</g>
+  <line class="hh" x1="0" y1="10" x2="0" y2="-46" stroke="#1f5fd6" stroke-width="8" stroke-linecap="round"/>
+  <line class="mh" x1="0" y1="14" x2="0" y2="-84" stroke="#d8342a" stroke-width="5" stroke-linecap="round"/>
+  <circle r="6.5" fill="#9c6f1c"/><circle r="3" fill="#f3d38a"/>`;
+}
+function setHands(svg,t){
+  const h=norm(t)/60,m=M(t)+0;
+  svg.querySelector('.hh').setAttribute('transform',`rotate(${(h%12)*30})`);
+  svg.querySelector('.mh').setAttribute('transform',`rotate(${m*6})`);
+  svg.setAttribute('aria-label','Clock');
+}
+function showFives(svg,on){svg.querySelector('.fives').style.display=on?'':'none'}
+function showWedge(svg,h){const w=svg.querySelector('.wedge');if(h==null){w.setAttribute('d','');return}
+  const a1=(h%12)*30*Math.PI/180,a2=((h%12)+1)*30*Math.PI/180,r=97;
+  w.setAttribute('d',`M0 0 L${Math.sin(a1)*r} ${-Math.cos(a1)*r} A${r} ${r} 0 0 1 ${Math.sin(a2)*r} ${-Math.cos(a2)*r}Z`)}
+function face(cx,cy,r,h,m,id){let t='';for(let i=0;i<12;i++){const a=i*Math.PI/6;t+=`<line x1="${cx+Math.sin(a)*r*.78}" y1="${cy-Math.cos(a)*r*.78}" x2="${cx+Math.sin(a)*r*.9}" y2="${cy-Math.cos(a)*r*.9}" stroke="#2a1d14" stroke-width="${i%3?1.5:3}"/>`}
+  return `<g ${id?`id="${id}"`:''}><circle cx="${cx}" cy="${cy}" r="${r+6}" fill="#9c6f1c"/><circle cx="${cx}" cy="${cy}" r="${r+3}" fill="#d9aa45"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="#fffaf0"/>${t}<line class="sh" x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-r*.5}" stroke="#1f5fd6" stroke-width="${Math.max(3,r*.1)}" stroke-linecap="round" transform="rotate(${((h%12)+m/60)*30} ${cx} ${cy})"/><line class="sm" x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-r*.78}" stroke="#d8342a" stroke-width="${Math.max(2,r*.06)}" stroke-linecap="round" transform="rotate(${m*6} ${cx} ${cy})"/><circle cx="${cx}" cy="${cy}" r="${Math.max(2.5,r*.07)}" fill="#9c6f1c"/></g>`}
+function drawScene(){
+  const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const swing=(cx,cy)=>motion?`<animateTransform attributeName="transform" type="rotate" values="-9 ${cx} ${cy};9 ${cx} ${cy};-9 ${cx} ${cy}" dur="2s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/>`:'';
+  const W='#6a3d22',D='#43250f',B='#d9aa45',B2='#9c6f1c';
+  const now=new Date();
+  let s='';
+  // shelf
+  s+=`<rect x="330" y="236" width="560" height="16" rx="3" fill="${W}"/><rect x="330" y="250" width="560" height="5" fill="${D}"/><path d="M380 255 l0 22 l22 -22z M820 255 l0 22 l22 -22z" fill="${D}" transform="translate(0 0)"/>`;
+  // grandfather clock left
+  s+=`<g><rect x="60" y="40" width="130" height="250" rx="8" fill="${W}"/><path d="M52 52 Q125 -6 198 52 Z" fill="${D}"/><rect x="52" y="48" width="146" height="14" fill="${D}"/><rect x="85" y="150" width="80" height="120" rx="40" fill="#2b1608"/><g><line x1="125" y1="150" x2="125" y2="235" stroke="${B}" stroke-width="3"/><circle cx="125" cy="240" r="15" fill="${B}" stroke="${B2}" stroke-width="3"/>${swing(125,150)}</g>${face(125,100,38,3,40)}</g>`;
+  // round wall clock with nail
+  s+=`<line x1="290" y1="0" x2="290" y2="38" stroke="${B2}" stroke-width="2"/>${face(290,95,52,8,15)}`;
+  // mantel clock on shelf
+  s+=`<g><path d="M392 236 V196 Q392 150 445 150 Q498 150 498 196 V236Z" fill="${W}"/><rect x="384" y="228" width="122" height="10" rx="3" fill="${D}"/>${face(445,192,30,1,50)}</g>`;
+  // big center shop clock, live time
+  s+=`<line x1="600" y1="0" x2="600" y2="20" stroke="${B2}" stroke-width="3"/><circle cx="600" cy="22" r="6" fill="${B}"/>${face(600,118,82,now.getHours(),now.getMinutes(),'liveClock')}`;
+  // alarm clock on shelf
+  s+=`<g><circle cx="730" cy="170" r="18" fill="#d8342a"/><circle cx="790" cy="170" r="18" fill="#d8342a"/><line x1="725" y1="232" x2="715" y2="238" stroke="${D}" stroke-width="6" stroke-linecap="round"/><line x1="795" y1="232" x2="805" y2="238" stroke="${D}" stroke-width="6" stroke-linecap="round"/><circle cx="760" cy="200" r="38" fill="#d8342a"/>${face(760,200,30,7,5)}</g>`;
+  // cuckoo house clock
+  s+=`<g><line x1="930" y1="0" x2="930" y2="40" stroke="${B2}" stroke-width="2"/><rect x="880" y="70" width="100" height="120" fill="${W}"/><path d="M864 76 L930 26 L996 76Z" fill="${D}"/><rect x="917" y="44" width="26" height="22" rx="3" fill="#2b1608"/><circle cx="930" cy="56" r="6" fill="${B}"/>${face(930,128,34,11,25)}<line x1="915" y1="190" x2="915" y2="250" stroke="${B2}" stroke-width="2"/><path d="M908 250 h14 l-3 22 h-8z" fill="${B}"/><line x1="945" y1="190" x2="945" y2="236" stroke="${B2}" stroke-width="2"/><path d="M938 236 h14 l-3 22 h-8z" fill="${B}"/></g>`;
+  // small clock and regulator right
+  s+=`<line x1="1050" y1="0" x2="1050" y2="40" stroke="${B2}" stroke-width="2"/>${face(1050,80,36,5,35)}`;
+  s+=`<g><rect x="1100" y="60" width="90" height="230" rx="10" fill="${W}"/><path d="M1094 70 Q1145 20 1196 70Z" fill="${D}"/><rect x="1118" y="150" width="54" height="120" rx="27" fill="#2b1608"/><g><line x1="1145" y1="150" x2="1145" y2="230" stroke="${B}" stroke-width="2.5"/><circle cx="1145" cy="235" r="11" fill="${B}" stroke="${B2}" stroke-width="2"/>${motion?`<animateTransform attributeName="transform" type="rotate" values="8 1145 150;-8 1145 150;8 1145 150" dur="1.6s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/>`:''}</g>${face(1145,108,30,2,20)}</g>`;
+  $('#scene').innerHTML=s;
+}
+drawScene();
+const fitScene=()=>{$('#scene').setAttribute('preserveAspectRatio',innerWidth>=700?'xMidYMid meet':'xMidYMax slice')};fitScene();addEventListener('resize',fitScene);
+setInterval(()=>{const g=$('#liveClock');if(!g||$('#home').hidden)return;const n=new Date();const h=n.getHours(),m=n.getMinutes();g.querySelector('.sh').setAttribute('transform',`rotate(${((h%12)+m/60)*30} 600 118)`);g.querySelector('.sm').setAttribute('transform',`rotate(${m*6} 600 118)`)},20000);
+
+/* ---------- resize-drawn figures ---------- */
+const figs=new Map();
+const ro=new ResizeObserver(es=>es.forEach(e=>{const f=figs.get(e.target);if(f)f()}));
+function fig(el,draw){figs.set(el,draw);ro.observe(el);draw()}
+function clearFigs(){figs.forEach((d,el)=>ro.unobserve(el));figs.clear()}
+
+/* ---------- state ---------- */
+let L=0,idx=0,stars=[],p=null,tries=0,solved=false,helped=false,clockT=0,moved=0;
+let mode='practice',pre=null;
+const PASS=6; // 2 of 3 rule: 6 of 8 first-try stars finishes a level
+const working=()=>prog.work==null?null:prog.work;
+function myLevelPill(){const w=working();
+  if(w==null)return `<button class="pill" id="pillBtn">My level: <b>take the check-in</b></button>`;
+  if(w>=LEVELS.length)return `<span class="pill">My level: <b>All levels passed!</b></span>`;
+  return `<button class="pill" id="pillBtn">My level: <b>${w+1}</b> <span class="pn">${LEVELS[w].name}</span></button>`}
+function wirePill(){const b=$('#pillBtn');if(b)b.onclick=()=>{const w=working();if(w==null)startPre();else start(w)}}
+
+function lampState(){const r=(prog.recent||[]).slice(-24);if(r.length<6)return 'off';
+  const first=r.filter(t=>t===0).length/r.length,walks=r.filter(t=>t>=3).length/r.length;
+  if(first<.5||walks>=.25)return 'red';if(first>=.75&&walks<=.1)return 'green';return 'yellow'}
+const LAMP={off:'Not enough answers yet',green:'Successful: mostly right on the first try',yellow:'Some mistakes: fixing them with coaching',red:'Struggling: may need a teacher check-in'};
+function lampHTML(){const s=lampState();return `<span class="lamp ${s}" id="lamp" role="img" aria-label="Status: ${LAMP[s]}" title="${LAMP[s]}"></span>`}
+function updLamp(){const l=$('#lamp');if(l)l.outerHTML=lampHTML()}
+function topbar(){
+  const tb=$('#topbar');
+  if(!$('#play').hidden&&mode==='pre'){
+    tb.innerHTML=`<button class="back" id="backBtn">&larr; Levels</button><div class="lvl"><b>Check-in</b> &middot; Level ${pre.lvl+1} of ${LEVELS.length}</div><div class="dots" aria-label="Question ${pre.n+1}">${[0,1,2].map(i=>`<i class="${i<pre.n?'on':''}${i===pre.n?' now':''}"></i>`).join('')}</div>`;
+    $('#backBtn').onclick=home;
+  } else if(!$('#play').hidden){
+    tb.innerHTML=`<button class="back" id="backBtn">&larr; Levels</button><div class="lvl"><b>Level ${L+1}:</b> ${LEVELS[L].name}</div><div class="dots" aria-label="Problem ${idx+1} of ${PER}">${Array.from({length:PER},(_,i)=>`<i class="${i<idx?(stars[i]?'star':'on'):''}${i===idx?' now':''}"></i>`).join('')}</div>`;
+    $('#backBtn').onclick=home;
+  } else if(!$('#game').hidden&&G){tb.innerHTML=gameBar();$('#backBtn').onclick=games}
+  else if(!$('#game').hidden){tb.innerHTML=`<button class="back" id="backBtn">&larr; Levels</button><div class="lvl"><b>Game room</b></div>`;$('#backBtn').onclick=home}
+  else tb.innerHTML='<h1>Clock Workshop</h1>';
+  tb.insertAdjacentHTML('beforeend',lampHTML());
+  if(mode!=='pre'){tb.insertAdjacentHTML('beforeend',myLevelPill());wirePill()}
+  tb.insertAdjacentHTML('beforeend',`<button class="fs" id="ctBtn" aria-label="Open the movable clock">\u{1F570} Clock</button>`);$('#ctBtn').onclick=openTool;
+  tb.insertAdjacentHTML('beforeend',`<button class="fs" id="fsBtn" aria-label="Full screen">${document.fullscreenElement?'✖ Exit full screen':'⛶ Full screen'}</button>`);
+  $('#fsBtn').onclick=toggleFS;
+}
+function toggleFS(){
+  const done=()=>setTimeout(topbar,150);
+  try{
+    if(document.fullscreenElement){document.exitFullscreen().then(done,done);return}
+    const el=document.documentElement;
+    if(!el.requestFullscreen||document.fullscreenEnabled===false)return fsTip();
+    el.requestFullscreen().then(done,fsTip);
+  }catch(e){fsTip()}
+}
+function fsTip(){const t=$('#toast');t.innerHTML='Full screen is blocked on this page. Press the <b>full screen key</b> on your Chromebook (the key with a box, above the 6), or <b>F11</b> on other computers.';t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,6000)}
+document.addEventListener('fullscreenchange',()=>topbar());
+function show(id){if(id!=='game')stopGame();['home','play','done','game'].forEach(k=>$('#'+k).hidden=k!==id);topbar();window.scrollTo(0,0)}
+
+function home(){
+  clearFigs();mode='practice';
+  const w=working();
+  let banner='';
+  if(w==null)banner=`<div class="banner"><div><h3>Start with the check-in</h3><p>Answer a few questions from each level. No hints, just do your best! It finds the level that is right for you.</p></div><button class="go" id="preBtn">Start the check-in</button></div>`;
+  else if(w<LEVELS.length)banner=`<div class="banner"><div><h3>You are working on Level ${w+1}: ${LEVELS[w].name}</h3><p>Get ${PASS} of ${PER} stars on this level to move up to the next one.</p><p class="keyline">${Array.from({length:LEVELS.length},(_,i)=>keySVG(i<keysHave())).join('')} <span>${keysHave()} of ${LEVELS.length} brass keys. Collect them all to open the game room!</span></p></div><button class="go" id="goW">Practice Level ${w+1}</button></div>`;
+  else banner=`<div class="banner"><div><h3>You passed every level!</h3><p>The game room is open. You can still practice any level to earn more stars.</p></div><button class="go" id="goG">Go to the game room</button></div>`;
+  let html=banner+'<div class="cards">';
+  LEVELS.forEach((lv,i)=>{
+    const pr=prog[i];
+    const locked=w==null||i>w;
+    const tag=w==null?'':i===w?'<span class="tag here">You are here</span>':'';
+    html+=`<button class="card${pr||(w!=null&&i<w)?' done':''}${i===w?' cur':''}${locked?' locked':''}" data-l="${i}"${locked?' disabled':''}><b class="num">${i+1}</b><span class="gp">${tag||lv.g}</span><span class="nm">${lv.name}</span><span class="bl">${lv.bl}</span><span class="st">${pr?`Best: <em>★</em> ${pr.best} of ${PER} stars`:(w!=null&&i<w?'Passed in the check-in':locked?(w==null?'\u{1F512} Take the check-in first':'\u{1F512} Unlocks after Level '+i):'Not started')}</span></button>`;
+  });
+  const gu=unlockedGames();
+  html+=`<button class="door${gu?' open':''}" id="gameCard"><span class="door-top"><b>Game room</b>${gu?'<em>OPEN!</em>':'<span class="lock">\u{1F512}</span>'}</span><span class="door-games">\u2694 Clockwork Quest \u00B7 \u{1F3CE} Clock Racer \u00B7 \u{1F680} Time Blaster \u00B7 and more</span><span class="keyline">${Array.from({length:LEVELS.length},(_,i)=>keySVG(gu||i<keysHave())).join('')}</span><span class="door-msg">${gu?'Come play!':`${LEVELS.length-keysHave()} more key${LEVELS.length-keysHave()===1?'':'s'} to open. Tap to peek inside!`}</span></button>`;
+  html+='</div>';
+  $('#groups').innerHTML=html;
+  $('#gameCard').onclick=gu?games:peek;
+  if($('#goG'))$('#goG').onclick=games;
+  document.querySelectorAll('.card[data-l]:not(.locked)').forEach(b=>b.onclick=()=>start(+b.dataset.l));
+  if($('#preBtn'))$('#preBtn').onclick=startPre;
+  if($('#goW'))$('#goW').onclick=()=>start(w);
+  $('#retake').hidden=w==null;
+  show('home');
+}
+$('#retake').onclick=startPre;
+$('#resetBtn').onclick=()=>{$('#confirmBox').hidden=false};
+$('#noReset').onclick=()=>{$('#confirmBox').hidden=true};
+$('#yesReset').onclick=()=>{prog={};save();$('#confirmBox').hidden=true;home()};
+
+function start(l){mode='practice';L=l;idx=0;stars=[];show('play');load()}
+function startPre(){mode='pre';pre={lvl:0,n:0,right:0};L=0;show('play');load()}
+function preRecord(ok){
+  pre.n++;if(ok)pre.right++;
+  const wrong=pre.n-pre.right;
+  if(pre.right>=2){ // passed this level
+    if(pre.lvl===LEVELS.length-1)return preDone(LEVELS.length);
+    pre.lvl++;pre.n=0;pre.right=0;
+  } else if(wrong>=2)return preDone(pre.lvl);
+  L=pre.lvl;load();
+}
+function preDone(place){
+  prog.work=place;prog.place=place;save();mode='practice';clearFigs();show('done');
+  const all=place>=LEVELS.length;
+  $('#doneBox').innerHTML=`<h2 style="font-size:clamp(30px,5vw,44px)">Check-in done!</h2>
+  <p>${all?'You got at least 2 of 3 right on every level. Amazing!':place===0?'Let\u2019s start at the beginning and build up.':`You got at least 2 of 3 right on Level${place>1?'s 1 to '+place:' 1'}.`}</p>
+  ${place>0?`<p class="keyline" style="justify-content:center">${Array.from({length:LEVELS.length},(_,i)=>keySVG(i<place)).join('')}</p><p>You already earned <b>${Math.min(place,LEVELS.length)} brass key${place===1?'':'s'}</b>!${all?' The game room is open!':` Earn all ${LEVELS.length} to open the game room.`}</p>`:''}<p style="font-size:24px">${all?'Practice any level you like.':`Your level: <b>Level ${place+1}: ${LEVELS[place].name}</b>`}</p>
+  <div class="row">${all?'':`<button class="go next" id="startW">Start Level ${place+1} \u2192</button>`}<button class="go ghost" id="toHome">All levels</button></div>`;
+  if($('#startW'))$('#startW').onclick=()=>start(place);$('#toHome').onclick=home;
+}
+
+/* ---------- build a problem ---------- */
+function load(){
+  clearFigs();
+  p=LEVELS[L].gen(mode==='pre'?pre.n+(L===LEVELS.length-1?0:R(0,2)*3):idx);tries=0;solved=false;helped=false;moved=0;
+  topbar();
+  const st=$('#stage');
+  const k=p.kind;
+  let pic='',q='',ans='',tools='';
+  const timeIn=`<div class="ans"><input class="hr" id="ah" inputmode="numeric" maxlength="2" aria-label="hour" autocomplete="off"><span class="colon">:</span><input class="mn" id="am" inputmode="numeric" maxlength="2" aria-label="minutes" autocomplete="off"><button class="go" id="check">Check</button></div>`;
+  const clockBox=(live,ctrlSet)=>`<div class="pic"><svg viewBox="-110 -110 220 220" class="clock${live?' live':''}" id="clk">${clockMarkup()}</svg>${live?`<div class="moved" id="moved"></div><p class="note">Drag either hand. The other hand moves with it, just like a real clock.</p>`:''}</div>`;
+
+  if(k==='read'){pic=clockBox(false);q='What time does the clock show?';ans=timeIn}
+  else if(k==='set'){pic=clockBox(true);q=`Make the clock show <strong>${fmt(p.t)}</strong>.`;ans='<div class="ans"><button class="go" id="check">Check my clock</button></div>'}
+  else if(k==='linePlace'||k==='lineRead'){
+    pic=`<div class="tlbox full"><div class="fig tl" id="tl"></div><p class="tlhint">The tall marks are the hours.</p></div>`;
+    if(k==='linePlace'){q=`Tap the timeline where <strong>${fmt(480+p.o)}</strong> would be.`;ans='<div class="ans"><button class="go" id="check" disabled>Check</button></div>';p.pl=null}
+    else{q='What time is at the red dot?';ans=timeIn}
+  }
+  else{
+    const known=k==='back'?p.end:p.s;
+    pic=L===LEVELS.length-1&&mode!=='pre'?'':clockBox(mode!=='pre'&&L<4);
+    const nm=pick(NAMES);
+    if(k==='fwd'){
+      if(p.story)q=pick(FWD)(nm,`<strong>${fmt(p.s)}</strong>`,`<strong>${p.e} minutes</strong>`);
+      else if(p.spin)q=`Start time: <strong>${fmt(p.s)}</strong>.<br>Elapsed time: <strong>${p.e} minutes</strong>.<br>What is the end time?`;
+      else q=`It is <strong>${fmt(p.s)}</strong>. What time will it be <strong>${p.e} minutes</strong> later?`;
+      ans=timeIn;
+    } else if(k==='back'){
+      if(p.story){const s=pick(BACK);q=`${s[0]} <strong>${fmt(p.end)}</strong>. ${s[1]} <strong>${p.e} minutes</strong>. ${s[2]}`}
+      else q=`It is <strong>${fmt(p.end)}</strong>. What time was it <strong>${p.e} minutes</strong> ago?`;
+      ans=timeIn;
+    } else {
+      const s=pick(LONG);p.E=p.s+p.d;q=`${s[0]} <strong>${fmt(p.s)}</strong> and ${s[1]} <strong>${fmt(p.E)}</strong>. ${s[2]}`;
+      ans=`<div class="ans"><input class="mn wide" id="an" inputmode="numeric" maxlength="3" aria-label="minutes" autocomplete="off"><span class="unit">minutes</span><button class="go" id="check">Check</button></div>`;
+    }
+    clockT=known;
+    if(mode!=='pre'&&L!==LEVELS.length-1)tools=`<div class="tools"><button class="tool" id="nlBtn">Show a number line</button></div>`;
+  }
+  const two=!(k==='linePlace'||k==='lineRead')&&!!pic;
+  st.className='stage'+(two?' two':'');
+  st.innerHTML=`${pic}<div class="panel${pic?'':' solo'}"><div class="q">${q}</div>${ans}${tools}<div id="fb" aria-live="polite"></div>${(k==='fwd'||k==='back'||k==='long')?'<div id="nlBox" hidden><div class="fig nl" id="nl"></div></div>':''}</div>`;
+
+  const clk=$('#clk');
+  if(clk){
+    if(k==='read')clockT=p.t;
+    else if(k==='set'){do clockT=T(R(1,12),5*R(0,11));while(clockT===p.t)}
+    setHands(clk,clockT);
+    if(clk.classList.contains('live'))liveClock(clk);
+  }
+  if(k==='linePlace'||k==='lineRead')fig($('#tl'),drawTL);
+  if($('#nlBtn'))$('#nlBtn').onclick=()=>{$('#nlBox').hidden=false;$('#nlBtn').hidden=true;fig($('#nl'),drawNL)};
+  wireInputs();
+  $('#check').onclick=check;
+  const f=$('#ah')||$('#an');if(f&&!matchMedia('(pointer:coarse)').matches)f.focus();
+}
+
+function makeLive(){const clk=$('#clk');if(!clk||clk.classList.contains('live'))return false;clk.classList.add('live');
+  clk.insertAdjacentHTML('afterend','<div class="moved" id="moved"></div><p class="note">Now you can move the hands! Drag either hand to count the minutes.</p>');liveClock(clk);return true}
+function liveClock(svg){
+  const upd=()=>{setHands(svg,clockT);const mv=$('#moved');if(mv&&!(p&&p.kind==='set')&&!(G&&G.id==='machine'))mv.textContent=moved?`You moved the clock ${moved>0?'forward':'back'} ${Math.abs(moved)} minute${Math.abs(moved)===1?'':'s'}.`:''};
+  let drag=null;
+  const pos=e=>{const r=svg.getBoundingClientRect();const x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2);let a=Math.atan2(x,-y)*180/Math.PI;return{a:a<0?a+360:a,rf:Math.hypot(x,y)/(r.width/2)}};
+  const adiff=(x,y)=>{const d=Math.abs(x-y)%360;return d>180?360-d:d};
+  const grab=h=>{svg.querySelector('.hh').setAttribute('stroke-width',h==='h'?11:8);svg.querySelector('.mh').setAttribute('stroke-width',h==='m'?7:5)};
+  svg.addEventListener('pointerdown',e=>{if(solved)return;const {a,rf}=pos(e);
+    const ha=(norm(clockT)/60%12)*30,ma=M(clockT)*6,dh=adiff(a,ha),dm=adiff(a,ma);
+    drag=Math.abs(dh-dm)<20?(rf<.55?'h':'m'):(dh<dm?'h':'m');
+    svg.setPointerCapture(e.pointerId);svg.style.cursor='grabbing';grab(drag);mv(e)});
+  const mv=e=>{if(!drag)return;const {a}=pos(e);let d;
+    if(drag==='m'){const m=Math.round(a/6)%60;d=m-M(clockT);if(d<-30)d+=60;if(d>30)d-=60}
+    else{d=wrapD(Math.round(a*2)%720-norm(clockT))}
+    if(d){clockT+=d;moved+=d;upd()}};
+  svg.addEventListener('pointermove',mv);
+  const end=()=>{drag=null;svg.style.cursor='';grab(null)};
+  svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+  upd();
+}
+
+function wireInputs(){
+  const ah=$('#ah'),am=$('#am'),an=$('#an');
+  [ah,am,an].forEach(el=>{if(!el)return;
+    el.addEventListener('input',()=>{el.value=el.value.replace(/\D/g,'');
+      if(el===ah&&(el.value.length===2||(el.value.length===1&&+el.value>1)))am.focus()});
+    el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(solved)next();else check()}
+      if(e.key==='Backspace'&&el===am&&!am.value)ah.focus()});
+  });
+}
+
+/* ---------- timeline (8:00 to 4:00, like the lesson) ---------- */
+function drawTL(){
+  const box=$('#tl');if(!box)return;const W=box.clientWidth,Hh=150,x0=34,x1=W-34,y=78;
+  const X=o=>x0+(x1-x0)*o/480;
+  const narrow=W<520;
+  let s=`<svg width="${W}" height="${Hh}" viewBox="0 0 ${W} ${Hh}" id="tlsvg"><line x1="${x0-20}" y1="${y}" x2="${x1+20}" y2="${y}" stroke="var(--ink)" stroke-width="3"/>
+  <path d="M${x0-22} ${y}l10 -7v14z M${x1+22} ${y}l-10 -7v14z" fill="var(--ink)"/>`;
+  if(tries>=2){for(let o=15;o<480;o+=15){if(o%60)s+=`<line x1="${X(o)}" y1="${y-(o%30?6:10)}" x2="${X(o)}" y2="${y+(o%30?6:10)}" stroke="var(--soft)" stroke-width="1.5"/>`}}
+  for(let h=0;h<=8;h++){const t=480+h*60;s+=`<line x1="${X(h*60)}" y1="${y-14}" x2="${X(h*60)}" y2="${y+14}" stroke="var(--ink)" stroke-width="3"/><text x="${X(h*60)}" y="${y+40}" text-anchor="middle" font-size="${narrow?14:17}" font-weight="700" fill="var(--ink)">${narrow?H(t):fmt(t)}</text>`}
+  if(p.kind==='lineRead')s+=`<circle cx="${X(p.o)}" cy="${y}" r="10" fill="#d8342a" stroke="var(--bg)" stroke-width="3"/>`;
+  if(p.kind==='linePlace'){
+    if(p.ghost)s+=`<circle cx="${X(p.o)}" cy="${y}" r="13" fill="none" stroke="var(--good)" stroke-width="3" stroke-dasharray="4 3"/>`;
+    if(p.pl!=null)s+=`<g><line x1="${X(p.pl)}" y1="${y-34}" x2="${X(p.pl)}" y2="${y-12}" stroke="var(--blue)" stroke-width="3"/><circle cx="${X(p.pl)}" cy="${y}" r="10" fill="var(--blue)" stroke="var(--bg)" stroke-width="3"/><text x="${X(p.pl)}" y="${y-40}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--blue)">${solved?fmt(480+p.pl):'your guess'}</text></g>`;
+  }
+  s+='</svg>';box.innerHTML=s;
+  if(p.kind==='linePlace'){const sv=$('#tlsvg');sv.onclick=e=>{if(solved)return;const r=sv.getBoundingClientRect();let o=(e.clientX-r.left-x0)/(x1-x0)*480;o=Math.max(0,Math.min(480,Math.round(o/5)*5));p.pl=o;$('#check').disabled=false;drawTL()}}
+}
+
+/* ---------- open number line for elapsed time ---------- */
+function jumps(){
+  const k=p.kind;
+  if(k==='fwd'||k==='long'){const s=p.s,e=k==='fwd'?p.e:p.d,sm=M(s);const seg=[];
+    if(sm+e>=60&&sm>0){seg.push(60-sm);if(e-(60-sm)>0)seg.push(e-(60-sm))}
+    else{if(e>=10)seg.push(Math.floor(e/10)*10);if(e%10)seg.push(e%10)}
+    return{from:s,seg,dir:1}}
+  const E=p.end,e=p.e,em=M(E);const seg=[];
+  if(em<e&&em>0){seg.push(em);seg.push(e-em)}else{if(e>=10)seg.push(Math.floor(e/10)*10);if(e%10)seg.push(e%10)}
+  return{from:E,seg,dir:-1};
+}
+function drawNL(){
+  const box=$('#nl');if(!box)return;const W=box.clientWidth,Hh=150,y=100,x0=40,x1=W-40;
+  const j=jumps();const reveal=solved||tries>=3;const k=p.kind;
+  const ws=j.seg.map(v=>Math.sqrt(v)+1.2),tot=ws.reduce((a,b)=>a+b,0);
+  let pts=[j.from],acc=j.from;j.seg.forEach(v=>{acc+=j.dir*v;pts.push(acc)});
+  let xs=[0];ws.forEach(w=>xs.push(xs[xs.length-1]+w));xs=xs.map(v=>x0+(x1-x0)*v/tot);
+  if(j.dir<0){xs=xs.map(x=>x0+x1-x)}
+  let s=`<svg width="${W}" height="${Hh}" viewBox="0 0 ${W} ${Hh}"><line x1="${x0-24}" y1="${y}" x2="${x1+24}" y2="${y}" stroke="var(--ink)" stroke-width="3"/>`;
+  j.seg.forEach((v,i)=>{const a=xs[i],b=xs[i+1],mx=(a+b)/2,hgt=Math.min(70,Math.abs(b-a)*.45+22);
+    const lab=(k==='long'&&!reveal&&tries<2)?'?':(j.dir>0?'+':'−')+v;
+    s+=`<path d="M${a} ${y-4} Q${mx} ${y-hgt*1.6} ${b} ${y-4}" fill="none" stroke="var(--red)" stroke-width="3"/><path d="M${b} ${y-4} l${j.dir>0?-9:9} -4 l${j.dir>0?2:-2} 9z" fill="var(--red)"/><text x="${mx}" y="${y-hgt*.8-8}" text-anchor="middle" font-size="17" font-weight="700" fill="var(--red)">${lab}</text>`});
+  pts.forEach((t,i)=>{const last=i===pts.length-1;let lab=fmt(t);
+    if(last&&k!=='long'&&!reveal)lab='?';
+    if(!last&&i>0&&tries<2&&!reveal)lab='?';
+    s+=`<line x1="${xs[i]}" y1="${y-10}" x2="${xs[i]}" y2="${y+10}" stroke="var(--ink)" stroke-width="3"/><text x="${xs[i]}" y="${y+34}" text-anchor="middle" font-size="17" font-weight="700" fill="${i===0?'var(--blue)':'var(--ink)'}">${lab}</text>`});
+  if(k==='long'&&reveal)s+=`<text x="${W/2}" y="20" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">${j.seg.join(' + ')} = ${p.d} minutes</text>`;
+  s+='</svg>';box.innerHTML=s;
+}
+function openNL(){const b=$('#nlBox');if(!b)return;b.hidden=false;if($('#nlBtn'))$('#nlBtn').hidden=true;if(!figs.has($('#nl')))fig($('#nl'),drawNL);else drawNL()}
+
+/* ---------- coaching ---------- */
+const coach=(title,msg)=>({ok:false,title,msg});
+function diagTime(ah,am){if(isNaN(ah)||isNaN(am))return coach('Fill in both boxes','Type the hour in the blue box and the minutes in the red box.');
+  if(ah<1||ah>12)return coach('Check the hour','On a clock the hour is a number from 1 to 12.');
+  if(am>59)return coach('Too many minutes','An hour has 60 minutes, so minutes only go from 00 to 59. When you get to 60 minutes, it is the next hour and the minutes start over at 00.');return null}
+
+function diagRead(t,ah,am){
+  const h=H(t),m=M(t),near=Math.round(m/5)%12||12,fl=Math.floor(m/5)||12;
+  const bad=diagTime(ah,am);if(bad)return bad;
+  if(ah===h&&am===m)return{ok:true};
+  if(ah===h&&(am===fl||am===near)&&am!==m)return coach('Each number means 5 minutes',`The long hand is near the ${near}, but that does not mean ${am} minutes. Start at the 12 and count by 5s for each number: 5, 10, 15...`);
+  if(ah===h&&am===60-m)return coach('Count the way the hands move','It looks like you counted backward. Start at the 12 and count around to the right (clockwise), the same way the hands move.');
+  if(am===m&&ah===nextH(h))return coach('Your minutes are right!',`Now look closely at the short blue hand. It has not reached the ${ah} yet. When the hour hand is between two numbers, the hour is the number it just passed.`);
+  if(am===m&&ah===prevH(h))return coach('Your minutes are right!',`The short blue hand has already moved past the ${ah}. Which number did it pass most recently?`);
+  if(ah!==h&&(ah===fl||ah===near)&&am>=(h*5)%60&&am<=(h*5)%60+5)return coach('Are the hands switched?','It looks like you read the long red hand as the hour. The <b style="display:inline;color:var(--blue)">short blue hand</b> tells the hour. The <b style="display:inline;color:var(--red)">long red hand</b> tells the minutes.');
+  if(am===m)return coach('Your minutes are right!','Check the hour. Find the short blue hand. What number did it just pass?');
+  if(ah===h){const d=am-m;
+    if(Math.abs(d)<=4)return coach('So close!','Your hour is right. For the minutes, count by 5s to the last number the long hand passed. Then count the little marks one at a time.');
+    if(d%5===0)return coach('Your hour is right!','Recount the long red hand by 5s. Start at the 12: 5, 10, 15, 20... Touch each number as you count.');
+    return coach('Your hour is right!','For minutes: count by 5s up to the number just before the long hand, then count on by 1s for each little mark.')}
+  return coach('Let’s check both hands','Start with the short blue hand. That is the hour. Then count the long red hand by 5s from the 12.');
+}
+function walkRead(t){const h=H(t),m=M(t),fl=Math.floor(m/5),r=m%5;
+  return `The short blue hand is ${m?`past the ${h} and not yet to the ${nextH(h)}`:`right on the ${h}`}, so the hour is <b style="display:inline">${h}</b>. Count the long hand by 5s${fl?` to ${fl*5}`:''}${r?`, then ${r} more little mark${r>1?'s':''}`:''}. That is <b style="display:inline">${m}</b> minutes. The time is <b style="display:inline">${fmt(t)}</b>. Type it in to keep going.`}
+
+function diagSet(t,c){
+  if(norm(c)===norm(t))return{ok:true};
+  const h=H(t),m=M(t),ch=H(c),cm=M(c);
+  if(cm===m){if(ch===nextH(h))return coach('The long hand is right!',`The short hand went one number too far. At ${fmt(t)} the short hand is past the ${h} but not up to the next number yet. Drag the short blue hand back a little.`);
+    return coach('The long hand is right!',`Now fix the short blue hand. Drag it to the right spot for ${fmt(t)}.`)}
+  if(cm===(h*5)%60)return coach('Are the hands switched?','The long red hand shows the minutes, and the short blue hand shows the hour. Set the long hand first.');
+  if(Math.abs(wrapD(cm-m))<=4)return coach('Almost!','Count the little marks one at a time after the last 5. Drag the long hand one little mark at a time.');
+  return coach('Set the long hand first',`Count by 5s from the 12 to find ${m} minutes. Put the long red hand there. Then check that the short hand is near the ${h}.`);
+}
+
+function diagLinePlace(o,pl){
+  if(Math.abs(pl-o)<=7)return{ok:true};
+  const t=480+o,h=H(t),m=M(t),ph=Math.floor(pl/60),oh=Math.floor(o/60);
+  if(ph!==oh)return coach('Look between the hour marks',`${fmt(t)} is after ${h}:00 and before ${nextH(h)}:00. Find that space on the timeline first.`);
+  const dir=pl<o?'a little later (to the right)':'a little earlier (to the left)';
+  if(m===30)return coach('Right space!',`Half past means halfway between ${h}:00 and ${nextH(h)}:00. Move ${dir}.`);
+  if(m===15)return coach('Right space!',`15 minutes is a quarter of an hour. That is one quarter of the way from ${h}:00 to ${nextH(h)}:00, closer to ${h}:00. Move ${dir}.`);
+  return coach('Right space!',`45 minutes is three quarters of the way from ${h}:00 to ${nextH(h)}:00, close to ${nextH(h)}:00. Move ${dir}.`);
+}
+function diagLineRead(o,ah,am){const bad=diagTime(ah,am);if(bad)return bad;
+  const t=480+o,h=H(t),m=M(t);if(ah===h&&am===m)return{ok:true};
+  if(ah!==h&&am===m)return coach('Your minutes are right!','Find the hour mark just before the dot. That is the hour.');
+  if(ah!==h)return coach('Find the hour first','Look at the hour mark just to the left of the dot. The dot is after that hour.');
+  return coach('Right hour!','Is the dot a quarter of the way, halfway, or three quarters of the way to the next hour? A quarter is 15 minutes, halfway is 30 minutes, three quarters is 45 minutes.');
+}
+
+function diagFwd(s,e,ah,am){const bad=diagTime(ah,am);if(bad){if(am>59&&!(ah<1||ah>12))bad.msg+=' Try jumping to the next hour first.';return bad}
+  const E=s+e,a=T(ah,am),sm=M(s),sh=H(s),cross=sm+e>=60;
+  if(norm(a)===norm(E))return{ok:true};
+  if(norm(a)===norm(s-e))return coach('Which way does time go?',`Your answer is earlier than ${fmt(s)}. "Later" means time moves forward, so count on.`);
+  if(cross&&ah===sh&&am===M(E))return coach('Your minutes are right!',`But you passed :00 on the way. When the minutes pass 60, the hour goes up by one too.`);
+  if(!cross&&ah!==sh&&am===M(E))return coach('Your minutes are right!',`The minutes never reached 60, so the hour stays the same.`);
+  if(am===M(E))return coach('Your minutes are right!','Check the hour. Did you pass :00 on the way?');
+  const d=wrapD(a-E);
+  if(Math.abs(d)<=5)return coach('Very close!',cross?`Recount your jumps. First jump from ${fmt(s)} to the next hour. How many minutes is that jump? Then add what is left.`:'Recount. Jump by 10s, then by 1s. You can drag the clock hands to help.');
+  return coach('Let’s count on',cross?`Start at ${fmt(s)}. Make a jump to the next hour (:00) first. Then jump the minutes that are left.`:`Start at ${fmt(s)}. Count on ${e} minutes. ${e>=10?'You can jump 10, then count on by 1s.':'Count on by 1s. You can drag the long hand on the clock one mark at a time.'}`);
+}
+function diagBack(E,e,ah,am){const bad=diagTime(ah,am);if(bad){if(am>59&&!(ah<1||ah>12))bad.msg='An hour has 60 minutes, not 100. When you go back past :00, the minutes count down from 60. Try jumping back to the hour first.';return bad}
+  const S=E-e,a=T(ah,am),em=M(E),eh=H(E),cross=em<e;
+  if(norm(a)===norm(S))return{ok:true};
+  if(norm(a)===norm(E+e))return coach('Which way does time go?',`Your answer is later than ${fmt(E)}. To find when it started, go back in time. Jump backward.`);
+  if(cross&&ah===eh&&am===M(S))return coach('Your minutes are right!','But you went back past :00, so the hour goes back by one too.');
+  if(!cross&&ah!==eh&&am===M(S))return coach('Your minutes are right!','You did not go back past :00, so the hour stays the same.');
+  if(am===M(S))return coach('Your minutes are right!','Check the hour. Did you go back past :00?');
+  const d=wrapD(a-S);
+  if(Math.abs(d)<=5)return coach('Very close!',cross?`Recount. First jump back from ${fmt(E)} to ${eh}:00. How many minutes is that? Then jump back the rest.`:'Recount your jumps back. You can drag the clock hands to help.');
+  return coach('Let’s jump backward',cross?`Start at ${fmt(E)}. Jump back to ${eh}:00 first. Then jump back the minutes that are left.`:`Start at ${fmt(E)} and count back ${e} minutes.`);
+}
+function diagLong(s,d,n){if(isNaN(n))return coach('Type a number','How many minutes? Type it in the box.');
+  if(n===d)return{ok:true};const E=s+d,cross=M(s)+d>=60;
+  if(cross&&n===d+40)return coach('An hour has 60 minutes',`It looks like you subtracted like the numbers were 100s. Count up instead: jump from ${fmt(s)} to the next hour, then on to ${fmt(E)}.`);
+  if(Math.abs(n-d)<=5)return coach('Very close!','Recount your jumps and add them up again.');
+  return coach('Count up from the start',cross?`Jump from ${fmt(s)} to the next hour (:00). Then jump to ${fmt(E)}. Add your jumps.`:`Count up from ${fmt(s)} to ${fmt(E)}. Jump by 10s, then 1s.`);
+}
+function walkElapsed(){const j=jumps();const k=p.kind;let cur=j.from,parts=[];
+  j.seg.forEach(v=>{const nx=cur+j.dir*v;parts.push(`${fmt(cur)} ${j.dir>0?'+':'−'} ${v} min = ${fmt(nx)}`);cur=nx});
+  if(k==='long')return `Count up: ${parts.join(', then ')}. The jumps add up to ${j.seg.join(' + ')} = <b style="display:inline">${p.d} minutes</b>. Type it in to keep going.`;
+  return `Look at the number line: ${parts.join(', then ')}. The answer is <b style="display:inline">${fmt(cur)}</b>. Type it in to keep going.`}
+
+/* ---------- check ---------- */
+const PRAISE=['You got it!','Nice work!','Great thinking!','Yes!','Exactly right!','Super!'];
+function check(){
+  if(solved)return next();
+  const k=p.kind;const ah=parseInt(($('#ah')||{}).value,10),am=parseInt(($('#am')||{}).value,10),an=parseInt(($('#an')||{}).value,10);
+  let r;
+  if(k==='read')r=diagRead(p.t,ah,am);
+  else if(k==='set')r=diagSet(p.t,clockT);
+  else if(k==='linePlace')r=diagLinePlace(p.o,p.pl);
+  else if(k==='lineRead')r=diagLineRead(p.o,ah,am);
+  else if(k==='fwd')r=diagFwd(p.s,p.e,ah,am);
+  else if(k==='back')r=diagBack(p.end,p.e,ah,am);
+  else r=diagLong(p.s,p.d,an);
+  const blank=r.title==='Fill in both boxes'||r.title==='Type a number';
+  if(!r.ok&&!$('#clk'))r.msg=r.msg.replace(/ ?You can drag[^.]*\./g,'');
+  if(mode==='pre'){if(blank){$('#fb').innerHTML=`<div class="fb coach pop"><b>${r.title}</b>${r.msg}</div>`;return}
+    solved=true;return preRecord(!!r.ok)}
+  if(!r.ok&&!blank)tries++;
+  const fb=$('#fb');
+  if(r.ok){solved=true;const first=tries===0;stars[idx]=first;
+    if(mode==='practice'){prog.recent=(prog.recent||[]).concat(Math.min(tries,3)).slice(-24);save()}
+    let how='';
+    if(k==='fwd'||k==='back'||k==='long'){how=walkElapsed().replace(/ (Type it in to keep going\.|The answer is.*)$/,'');if($('#nlBox')&&!$('#nlBox').hidden)drawNL()}
+    if(k==='read'||k==='lineRead')how=`${fmt(k==='read'?p.t:480+p.o)} is right.`;
+    if(k==='linePlace'){p.ghost=false;drawTL();how=`${fmt(480+p.o)} goes right there.`}
+    if(k==='set')how=`Your clock shows ${fmt(p.t)}.`;
+    fb.innerHTML=`<div class="fb good pop"><b>${first?'★ ':''}${pick(PRAISE)}</b>${helped?'You fixed it. Nice job sticking with it! ':''}${how}</div>`;
+    const c=$('#check');c.textContent=idx===PER-1?'Finish':'Next →';c.className='go next';c.disabled=false;c.focus();
+    if($('#am'))$('#am').value=pad(am);
+    topbar();
+    return}
+  // coaching ladder
+  let extra='';
+  if(!blank){
+    if(tries===1&&mode==='practice'&&(k==='fwd'||k==='back'||k==='long')&&L>=4){
+      const lv=makeLive()?'<div class="step">The clock can move now. Drag the hands to count the minutes.</div>':'';
+      const j=jumps();
+      extra=lv+`<div class="step wb">✏️ <b style="display:inline">Grab your whiteboard.</b> Draw a number line. Put ${fmt(j.from)} on it, then draw your jumps${j.seg.length>1&&((k!=='back'&&M(j.from)+j.seg[0]===60)||(k==='back'&&M(j.from)===j.seg[0]))?(k==='back'?' back to the hour first':' to the next hour first'):''}.</div>`;
+    }
+    if(tries>=2){
+      if(k==='read'){showFives($('#clk'),true);showWedge($('#clk'),H(p.t));extra='<div class="step">I turned on helpers: the red numbers show the minutes for each number, and the blue shading shows the hour space.</div>'}
+      if(k==='set'){showFives($('#clk'),true);extra='<div class="step">The red numbers on the clock show the minutes for each number.</div>'}
+      if(k==='linePlace'||k==='lineRead'){drawTL();extra='<div class="step">I added small marks for every 15 minutes. The tall small mark is halfway.</div>'}
+      if(k==='fwd'||k==='back'||k==='long'){openNL();extra='<div class="step">Use the number line below. The jumps are drawn for you.</div>'}
+    }
+    if(tries>=3){helped=true;
+      if(k==='read')extra=`<div class="step">${walkRead(p.t)}</div>`;
+      if(k==='lineRead')extra=`<div class="step">The dot is at <b style="display:inline">${fmt(480+p.o)}</b>. Type it in to keep going.</div>`;
+      if(k==='linePlace'){p.ghost=true;drawTL();extra='<div class="step">The green circle shows the spot. Tap it to keep going.</div>'}
+      if(k==='set'){const h=H(p.t),m=M(p.t);extra=`<div class="step">Put the long red hand on ${m} minutes (count by 5s${m%5?' then 1s':''}). The short blue hand goes ${m?`between the ${h} and the ${nextH(h)}`:`right on the ${h}`}.</div>`}
+      if(k==='fwd'||k==='back'||k==='long'){drawNL();extra=`<div class="step">${walkElapsed()}</div>`}
+    }
+  }
+  fb.innerHTML=`<div class="fb coach pop"><b>${r.title}</b>${r.msg}${extra}</div>`;
+  const f=$('#ah')||$('#an');if(f&&!blank){f.select&&f.focus();if(k!=='long'&&r.title.startsWith('Your hour'))$('#am').select()}
+}
+function next(){
+  if(idx<PER-1){idx++;load();return}
+  const n=stars.filter(Boolean).length,was=prog.work;let up=false;
+  if(was!=null&&L===was&&n>=PASS){prog.work=L+1;up=true}
+  const pr=prog[L]||{best:0,plays:0};pr.best=Math.max(pr.best,n);pr.plays++;prog[L]=pr;save();
+  clearFigs();show('done');
+  const w=prog.work,last=L===LEVELS.length-1;
+  let msg,btns;
+  if(up&&!last){msg=`<span class="keyprize">${keySVG(true)}</span><br>You earned <b>brass key ${L+1} of ${LEVELS.length}</b>! ${LEVELS.length-L-1} more to open the game room.<br>Next up: Level ${L+2}: ${LEVELS[L+1].name}.`;btns=`<button class="go next" id="goOn">Go on to Level ${L+2} →</button>`}
+  else if(up){msg='You passed every level. You are a time expert! The game room is now open.';btns=`<button class="go next" id="goG">Open the game room \u2192</button>`}
+  else if(w!=null&&L===w){msg=`You need ${PASS} of ${PER} stars to move on. ${n>=4?'You are getting close!':'You kept going and fixed your mistakes.'} Let’s practice this level again with new problems.`;btns=`<button class="go next" id="again">Try Level ${L+1} again →</button>`}
+  else{msg='Nice review!';btns=w!=null&&w<LEVELS.length?`<button class="go next" id="goW">Back to my level: Level ${w+1} →</button>`:''}
+  $('#doneBox').innerHTML=`<h2 style="font-size:clamp(30px,5vw,44px)">Level ${L+1} done!</h2><div class="bigstars">${'★'.repeat(n)}<span>${'★'.repeat(PER-n)}</span></div><p><b>${n} of ${PER}</b> on the first try.</p><p>${msg}</p>
+  <div class="row">${btns}<button class="go ghost" id="toHome">All levels</button></div>`;
+  if($('#goOn'))$('#goOn').onclick=()=>start(L+1);if($('#goG'))$('#goG').onclick=games;if($('#again'))$('#again').onclick=()=>start(L);if($('#goW'))$('#goW').onclick=()=>start(w);$('#toHome').onclick=home;
+}
+/* ---------- game room (unlocks after every level is passed) ---------- */
+const GAMES=[
+ {id:'quest',name:'Clockwork Quest',bl:'Battle the Clockwork King\u2019s robots! Right answers are your attacks. Upgrade with gears.',best:v=>v>=5?'Best: beat the King! \u{1F451}':`Best: ${v} of 5 robots`},
+ {id:'racer',name:'Clock Racer',bl:'Race the robots! Steer through the gate with the right time for a turbo boost.',best:v=>`Best: ${v} s`},
+ {id:'blaster',name:'Time Blaster',bl:'Steer your ship and blast the asteroid with the right time. How many waves can you survive?',best:v=>`Best: ${v} points`},
+ {id:'speed',name:'Speed Read',bl:'How many clocks can you read in 60 seconds?',best:v=>`Best: ${v} clocks`},
+ {id:'match',name:'Clock Match',bl:'Flip two cards. Match each clock to its time.',best:v=>`Best: ${v} flips`},
+ {id:'machine',name:'Time Machine',bl:'Warp forward and back in time. Pick the right landing time before your power runs out!',best:v=>`Best: ${v} jumps`}
+];
+let gameTimer=null,G=null;
+const unlockedGames=()=>prog.work!=null&&prog.work>=LEVELS.length;
+const miniClock=(t,cls='')=>`<svg viewBox="-110 -110 220 220" class="mini ${cls}" data-t="${norm(t)}">${clockMarkup()}</svg>`;
+function choices(right,cands){const out=[right];const seen=new Set([norm(right)]);
+  cands.concat(Array.from({length:12},()=>right+pick([-1,1])*R(1,8)*5)).forEach(c=>{if(out.length<4&&!seen.has(norm(c))){seen.add(norm(c));out.push(c)}});
+  return out.sort(()=>Math.random()-.5)}
+function gameBar(){const g=GAMES.find(x=>x.id===G.id);return `<button class="back" id="backBtn">&larr; Game room</button><div class="lvl"><b>${g.name}</b></div><div class="gscore" id="gscore"></div>`}
+function setScore(t){const e=$('#gscore');if(e)e.textContent=t}
+function games(){
+  stopGame();G=null;show('game');
+  const gp=prog.games||{};
+  $('#gbox').innerHTML=`<div class="intro"><h2>The game room</h2><p>You passed every level, so the back room is open. Play as much as you like!</p></div><div class="cards">${GAMES.map((g,i)=>`<button class="card gcard" data-g="${g.id}"><b class="num">${['\u2694','\u{1F3CE}','\u{1F680}','\u23F1','\u2660','\u21BB'][i]}</b><span class="gp">Game</span><span class="nm">${g.name}</span><span class="bl">${g.bl}</span><span class="st">${gp[g.id]!=null?g.best(gp[g.id]):'Not played yet'}</span></button>`).join('')}</div>`;
+  document.querySelectorAll('.gcard').forEach(b=>b.onclick=()=>({quest,racer,blaster,speed,match,machine})[b.dataset.g]());
+}
+function stopGame(){if(gameTimer){clearInterval(gameTimer);gameTimer=null}if(G&&G.cleanup){G.cleanup();G.cleanup=null}}
+function saveBest(id,v,lower){prog.games=prog.games||{};const o=prog.games[id];const better=o==null||(lower?v<o:v>o);if(better){prog.games[id]=v;save()}return better}
+function gameOver(title,line,id,v,lower){stopGame();const nb=saveBest(id,v,lower);const g=GAMES.find(x=>x.id===id);
+  $('#gbox').innerHTML=`<div class="sheet pop"><h2 style="font-size:clamp(28px,5vw,40px)">${title}</h2><p style="font-size:22px">${line}</p><p>${nb?'\u2605 New best score!':g.best(prog.games[id])}</p><div class="row"><button class="go next" id="gAgain">Play again</button><button class="go ghost" id="gRoom">Game room</button></div></div>`;
+  $('#gAgain').onclick=()=>({quest,racer,blaster,speed,match,machine})[id]();$('#gRoom').onclick=games}
+
+/* Speed Read: pick the matching digital time, 60 seconds */
+function speed(){
+  stopGame();G={id:'speed',score:0,left:60};show('game');
+  const tick=()=>{setScore(`\u23F1 ${G.left}s  \u00B7  ${G.score} right`)};
+  const round=()=>{
+    const h=R(1,12),m=Math.random()<.5?5*R(0,11):R(0,59),t=T(h,m),near=Math.round(m/5)%12||12;
+    const ch=choices(t,[T(Math.floor(m/5)||12,(h*5)%60),T(nextH(h),m),T(h,near),T(prevH(h),m)]);
+    $('#gbox').innerHTML=`<div class="stage two"><div class="pic"><svg viewBox="-110 -110 220 220" class="clock" id="gclk">${clockMarkup()}</svg></div><div class="panel"><div class="q">What time is it?</div><div class="choices">${ch.map(c=>`<button class="choice" data-t="${norm(c)}">${fmt(c)}</button>`).join('')}</div></div></div>`;
+    setHands($('#gclk'),t);
+    document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{if(G.lock)return;G.lock=true;
+      const ok=+b.dataset.t===norm(t);b.classList.add(ok?'yes':'no');
+      if(ok)G.score++;else document.querySelector(`.choice[data-t="${norm(t)}"]`).classList.add('yes');
+      tick();setTimeout(()=>{G.lock=false;if(G.left>0)round()},ok?350:1100)});
+  };
+  round();tick();
+  gameTimer=setInterval(()=>{G.left--;tick();if(G.left<=0)gameOver('Time\u2019s up!',`You read <b>${G.score}</b> clock${G.score===1?'':'s'} in 60 seconds.`,'speed',G.score)},1000);
+}
+
+/* Clock Match: memory game, 6 pairs */
+function match(){
+  stopGame();
+  const ts=[];while(ts.length<6){const t=T(R(1,12),5*R(0,11));if(!ts.some(x=>x===t))ts.push(t)}
+  const deck=ts.flatMap(t=>[{t,a:true},{t,a:false}]).sort(()=>Math.random()-.5);
+  G={id:'match',deck,open:[],done:0,flips:0};show('game');
+  $('#gbox').innerHTML=`<p class="ghint">Flip two cards. If the clock and the time match, they stay up. If not, you get 3 seconds to remember them (tap any card to keep going sooner).</p><div class="mgrid">${deck.map((c,i)=>`<button class="mcard" data-i="${i}" aria-label="card"><span class="back"></span><span class="front">${c.a?miniClock(c.t):`<b>${fmt(c.t)}</b>`}</span></button>`).join('')}</div>`;
+  document.querySelectorAll('.mini').forEach(v=>setHands(v,+v.dataset.t));
+  setScore('0 flips');
+  document.querySelectorAll('.mcard').forEach(b=>b.onclick=()=>{
+    if(G.pend){const q=G.pend;G.pend=null;clearTimeout(q.h);q.x.classList.remove('up');q.y.classList.remove('up');if(b===q.x||b===q.y)return}
+    if(b.classList.contains('up'))return;b.classList.add('up');G.open.push(b);
+    if(G.open.length<2)return;
+    G.flips++;setScore(`${G.flips} flip${G.flips===1?'':'s'}`);
+    const [x,y]=G.open,cx=G.deck[x.dataset.i],cy=G.deck[y.dataset.i];G.open=[];
+    if(cx.t===cy.t&&cx.a!==cy.a){x.classList.add('got');y.classList.add('got');G.done++;
+      if(G.done===6)setTimeout(()=>gameOver('All matched!',`You matched every clock in <b>${G.flips}</b> flips.`,'match',G.flips,true),700)}
+    else{G.pend={x,y,h:setTimeout(()=>{if(G&&G.pend&&G.pend.x===x){x.classList.remove('up');y.classList.remove('up');G.pend=null}},3000)}}
+  });
+}
+
+/* Time Machine: chained elapsed time with a warp console, 3 power cells */
+function gearSVG(n,r,cls){let pts=[];for(let i=0;i<n*4;i++){const a=i*Math.PI*2/(n*4)+Math.PI/(n*4),rr=(i%4<2)?r:r-9;pts.push(`${(Math.sin(a)*rr).toFixed(1)},${(-Math.cos(a)*rr).toFixed(1)}`)}
+  return `<svg class="gear ${cls}" viewBox="${-r-2} ${-r-2} ${2*r+4} ${2*r+4}"><polygon points="${pts.join(' ')}" fill="#c9962f" stroke="#7a5515" stroke-width="2"/><circle r="${r*.55}" fill="none" stroke="#7a5515" stroke-width="3"/><circle r="${r*.18}" fill="#7a5515"/>${[0,1,2,3,4,5].map(k=>`<line x1="0" y1="0" x2="${(Math.sin(k*Math.PI/3)*r*.55).toFixed(1)}" y2="${(-Math.cos(k*Math.PI/3)*r*.55).toFixed(1)}" stroke="#7a5515" stroke-width="4"/>`).join('')}</svg>`}
+const hm=n=>{const h=Math.floor(n/60),m=n%60;return h?`${h} hr${m?` ${m} min`:''}`:`${m} min`};
+function machine(){
+  stopGame();G={id:'machine',score:0,cells:3,miles:0,now:T(R(1,12),5*R(0,11))};show('game');
+  const cols=['#ff5a4e','#ffc53a','#4ef08a','#3fd2ff','#b07cff'];
+  $('#gbox').innerHTML=`<div class="tm" id="tm">
+    <div class="tm-lights">${Array.from({length:16},(_,i)=>`<i class="lt" style="--c:${cols[i%5]};--d:${(i*0.13%1.2).toFixed(2)}s"></i>`).join('')}</div>
+    <div class="tm-body">
+      <div class="tm-port">${gearSVG(12,60,'g1')}${gearSVG(9,44,'g2')}${gearSVG(10,38,'g3')}<div class="ring"><div class="vortex"></div><svg viewBox="-110 -110 220 220" class="clock live" id="gclk">${clockMarkup()}</svg></div><div class="tm-drag"><span id="tmMoved">Drag the hands to test your jump!</span><button class="tm-reset" id="tmReset">Reset clock</button></div></div>
+      <div class="tm-ctrl">
+        <div class="tm-row"><div><div class="tm-label">Now</div><div class="led" id="tmNow"></div></div><div><div class="tm-label">Jump</div><div class="led jump" id="tmJump"></div></div></div>
+        <div class="tm-label">Set the destination</div>
+        <div class="choices tmk" id="tmKeys"></div>
+        <div class="tm-stats"><div><span class="tm-label">Power</span><span class="cells" id="tmCells"></span></div><div><span class="tm-label">Jumps</span><b id="tmScore">0</b></div><div><span class="tm-label">Time traveled</span><b id="tmMiles">0 min</b></div></div>
+        <div id="mfb" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="tm-base"><i class="pipe"></i><i class="puff p1"></i><i class="puff p2"></i><i class="puff p3"></i><i class="pipe"></i></div>
+  </div>`;
+  const clk=$('#gclk'),tm=$('#tm');
+  liveClock(clk);
+  const showMoved=()=>{$('#tmMoved').textContent=moved?`Moved ${moved>0?'forward':'back'} ${Math.abs(moved)} min`:'Drag the hands to test your jump!'};
+  clk.addEventListener('pointermove',showMoved);clk.addEventListener('pointerdown',showMoved);
+  $('#tmReset').onclick=()=>{if(G.lock)return;clockT=G.now;moved=0;setHands(clk,clockT);showMoved()};
+  const stats=()=>{$('#tmCells').innerHTML=[0,1,2].map(i=>`<i class="${i<G.cells?'on':''}"></i>`).join('');$('#tmScore').textContent=G.score;$('#tmMiles').textContent=hm(G.miles);setScore(`Jumps: ${G.score}`)};
+  const spin=(from,to,ms,done)=>{const t0=performance.now();const f=now=>{const k=Math.min(1,(now-t0)/ms),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;setHands(clk,from+(to-from)*e);if(k<1)requestAnimationFrame(f);else done&&done()};requestAnimationFrame(f)};
+  const round=()=>{
+    const d=pick([-1,1])*pick([5,10,15,20,25,30,35,40,45,50,13,17,22,28,55]),s=G.now,E=s+d;
+    const ch=choices(E,[s-d,T(H(s),M(E)),E+10,E-10]);
+    $('#tmNow').textContent=fmt(s);
+    $('#tmJump').innerHTML=`<span class="chev ${d>0?'f':'b'}">${d>0?'▶▶':'◀◀'}</span> ${d>0?'Forward':'Back'} ${Math.abs(d)} min`;
+    $('#tmJump').className='led jump '+(d>0?'fwd':'bk');
+    $('#tmKeys').innerHTML=ch.map(c=>`<button class="choice" data-t="${norm(c)}">${fmt(c)}</button>`).join('');
+    $('#mfb').innerHTML='';clockT=s;moved=0;solved=false;setHands(clk,s);showMoved();stats();
+    document.querySelectorAll('#tmKeys .choice').forEach(b=>b.onclick=()=>{if(G.lock)return;G.lock=true;solved=true;const from=clockT;
+      const ok=+b.dataset.t===norm(E);b.classList.add(ok?'yes':'no');
+      if(ok){G.score++;G.miles+=Math.abs(d);tm.classList.add('warp');
+        $('#mfb').innerHTML=`<div class="tm-msg good">${pick(['Warp drive engaged!','Zooooom!','Blast off!','Through the time tunnel!','Perfect landing!'])}</div>`;
+        spin(from,E,1300,()=>{tm.classList.remove('warp');G.now=E;
+          if(G.score%5===0){$('#mfb').innerHTML=`<div class="tm-msg good big">★ ${G.score} jumps! Warp level up!</div>`;setTimeout(()=>{G.lock=false;round()},1100)}
+          else{G.lock=false;round()}});stats()}
+      else{G.cells--;tm.classList.add('fail');stats();
+        document.querySelector(`#tmKeys .choice[data-t="${norm(E)}"]`).classList.add('yes');
+        $('#mfb').innerHTML=`<div class="tm-msg bad">Engine sputter! ${fmt(s)} ${d>0?'+':'−'} ${Math.abs(d)} min = <b>${fmt(E)}</b>${(M(s)+d>=60||M(s)+d<0)?'. Remember: the hour changes when you pass :00.':''}</div>`;
+        setTimeout(()=>{tm.classList.remove('fail');
+          if(G.cells<=0)return gameOver('Out of power!',`Your time machine made <b>${G.score}</b> jump${G.score===1?'':'s'} and traveled <b>${hm(G.miles)}</b>.`,'machine',G.score);
+          spin(from,E,700,()=>{G.now=E;G.lock=false;round()})},2600)}
+    });
+  };
+  round();
+}
+
+/* Time Blaster: arcade shooter. Blast the asteroid with the right time. */
+function blaster(){
+  stopGame();
+  G={id:'blaster',score:0,lives:3,wave:1,hits:0,combo:0,best:0,running:false,ships:[],rocks:[],bullets:[],parts:[],pops:[],shake:0,q:null,msg:'',msgT:0,banner:'WAVE 1',bannerT:2.2,cool:0,keys:{}};
+  show('game');
+  $('#gbox').innerHTML=`<div class="bl-wrap" id="blWrap"><canvas id="bl" aria-label="Time Blaster game"></canvas>
+   <div class="bl-over" id="blOver"><h2>Time Blaster</h2><p>Asteroids are falling! Each one has a time on it. Blast the one that matches the mission.</p>
+   <div class="bl-keys"><span><kbd>←</kbd><kbd>→</kbd> or mouse to steer</span><span><kbd>Space</kbd> or click to fire</span></div><button class="go" id="blGo">Launch! \u{1F680}</button></div></div>`;
+  const cv=$('#bl'),cx=cv.getContext('2d'),wrap=$('#blWrap');
+  let W=0,Hh=0,dpr=1,side=0,top=0;
+  const size=()=>{dpr=Math.min(2,devicePixelRatio||1);W=wrap.clientWidth;Hh=wrap.clientHeight;cv.width=W*dpr;cv.height=Hh*dpr;cv.style.width=W+'px';cv.style.height=Hh+'px';cx.setTransform(dpr,0,0,dpr,0,0);side=W>=700?210:0;top=W>=700?0:118};
+  size();const rz=new ResizeObserver(size);rz.observe(wrap);
+  const stars=Array.from({length:120},()=>({x:Math.random(),y:Math.random(),z:Math.random()*.8+.2}));
+  const ship={x:.5};
+  // questions
+  const newQ=()=>{
+    const w=G.wave,mode=w===1?'r5':w===2?'r1':w===3?'fwd':w===4?'back':pick(['r1','fwd','back','r5']);
+    if(mode[0]==='r'){const h=R(1,12),m=mode==='r5'?5*R(0,11):R(0,59),t=T(h,m),near=Math.round(m/5)%12||12;
+      return{kind:'read',clock:t,ans:t,ch:choices(t,[T(Math.floor(m/5)||12,(h*5)%60),T(nextH(h),m),T(h,near),T(prevH(h),m)])}}
+    const s=T(R(1,12),pick([0,5,10,15,20,25,30,35,40,45,50,55,12,48])),d=(mode==='fwd'?1:-1)*pick([10,15,20,25,30,35,40,45,13,17,22,28]),E=s+d;
+    return{kind:mode,clock:s,d,ans:E,ch:choices(E,[s-d,T(H(s),M(E)),E+10,E-10])};
+  };
+  const spawn=()=>{G.q=newQ();const n=W<520?3:4;let ch=G.q.ch.slice();if(n===3){ch=ch.filter(c=>norm(c)!==norm(G.q.ans)).slice(0,2);ch.push(G.q.ans);ch.sort(()=>Math.random()-.5)}
+    const fw=W-side,lane=fw/n,fall=G.q.kind==='read'?Math.max(7,15-G.wave*1.2):Math.max(16,24-G.wave);
+    G.rocks=ch.map((c,i)=>{const r=Math.min(52,lane*.34);const pts=Array.from({length:11},(_,k)=>.78+Math.random()*.3);
+      return{x:side+lane*(i+.5)+R(-10,10),y:top-r-R(0,90),r,vy:(Hh-top+r)/fall,t:norm(c),right:norm(c)===norm(G.q.ans),rot:Math.random()*6,vr:(Math.random()-.5)*.8,pts,alive:true}})};
+  const boom=(x,y,col,n=26)=>{for(let i=0;i<n;i++){const a=Math.random()*6.28,v=60+Math.random()*260;G.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.6+Math.random()*.5,col})}};
+  const pop=(x,y,text,col)=>G.pops.push({x,y,text,col,life:1.2});
+  const fire=()=>{if(!G.running||G.cool>0)return;G.cool=.22;G.bullets.push({x:side+(W-side)*ship.x,y:Hh-62})};
+  const setMsg=(m)=>{G.msg=m;G.msgT=3};
+  const explain=()=>{const q=G.q;return q.kind==='read'?`It was ${fmt(q.ans)}.`:`${fmt(q.clock)} ${q.d>0?'+':'−'} ${Math.abs(q.d)} min = ${fmt(q.ans)}`};
+  const loseLife=(why)=>{G.lives--;G.combo=0;G.shake=.5;setMsg(why);if(G.lives<=0){G.running=false;setTimeout(()=>gameOver('Game over!',`You scored <b>${G.score}</b> points and reached wave <b>${G.wave}</b>.`,'blaster',G.score),1300)}};
+  // input
+  const kd=e=>{if(['ArrowLeft','ArrowRight',' ','a','d'].includes(e.key)){e.preventDefault();G.keys[e.key]=true;if(e.key===' ')fire()}};
+  const ku=e=>{G.keys[e.key]=false};
+  const pm=e=>{const r=cv.getBoundingClientRect();ship.x=Math.max(.03,Math.min(.97,(e.clientX-r.left-side)/(W-side)))};
+  addEventListener('keydown',kd);addEventListener('keyup',ku);cv.addEventListener('pointermove',pm);cv.addEventListener('pointerdown',e=>{pm(e);fire()});
+  G.cleanup=()=>{removeEventListener('keydown',kd);removeEventListener('keyup',ku);cancelAnimationFrame(G.raf);rz.disconnect()};
+  // drawing helpers
+  const drawClock=(x,y,r,t)=>{cx.save();cx.translate(x,y);cx.fillStyle='#9c6f1c';cx.beginPath();cx.arc(0,0,r+7,0,7);cx.fill();cx.fillStyle='#e9c46a';cx.beginPath();cx.arc(0,0,r+4,0,7);cx.fill();cx.fillStyle='#fffaf0';cx.beginPath();cx.arc(0,0,r,0,7);cx.fill();
+    cx.strokeStyle='#2a1d14';for(let i=0;i<60;i++){const a=i*Math.PI/30,b=i%5===0;cx.lineWidth=b?2.4:1;cx.beginPath();cx.moveTo(Math.sin(a)*r*(b?.84:.9),-Math.cos(a)*r*(b?.84:.9));cx.lineTo(Math.sin(a)*r*.96,-Math.cos(a)*r*.96);cx.stroke()}
+    cx.fillStyle='#2a1d14';cx.font=`600 ${Math.round(r*.24)}px Lexend,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';for(let i=1;i<=12;i++){const a=i*Math.PI/6;cx.fillText(i,Math.sin(a)*r*.68,-Math.cos(a)*r*.68+1)}
+    const hand=(ang,len,w,col)=>{cx.save();cx.rotate(ang);cx.strokeStyle=col;cx.lineWidth=w;cx.lineCap='round';cx.beginPath();cx.moveTo(0,len*.15);cx.lineTo(0,-len);cx.stroke();cx.restore()};
+    hand(((norm(t)/60)%12)*Math.PI/6,r*.48,r*.1,'#1f5fd6');hand(M(t)*Math.PI/30,r*.8,r*.06,'#d8342a');cx.fillStyle='#9c6f1c';cx.beginPath();cx.arc(0,0,r*.07,0,7);cx.fill();cx.restore()};
+  const mission=()=>{const q=G.q;if(!q)return;
+    if(side){cx.fillStyle='rgba(10,14,22,.86)';cx.fillRect(0,0,side,Hh);cx.strokeStyle='#c9962f';cx.lineWidth=3;cx.beginPath();cx.moveTo(side-1.5,0);cx.lineTo(side-1.5,Hh);cx.stroke();
+      cx.fillStyle='#c9962f';cx.font='500 13px Lexend,sans-serif';cx.textAlign='center';cx.fillText('MISSION',side/2,28);
+      cx.fillStyle='#fff';cx.font='600 18px Lexend,sans-serif';cx.fillText(q.kind==='read'?'Blast this time!':'Where do you land?',side/2,54);
+      drawClock(side/2,150,72,q.clock);
+      if(q.kind!=='read'){cx.fillStyle='#9ff7ff';cx.font='600 16px Lexend,sans-serif';cx.fillText(`Start: ${fmt(q.clock)}`,side/2,252);cx.fillStyle=q.d>0?'#4ef08a':'#3fd2ff';cx.font='600 22px Lexend,sans-serif';cx.fillText(`${q.d>0?'Forward':'Back'} ${Math.abs(q.d)} min`,side/2,282)}
+      const py=q.kind==='read'?262:322;cx.fillStyle='#c9962f';cx.font='500 13px Lexend,sans-serif';cx.fillText(`NEXT WAVE`,side/2,py);
+      for(let i=0;i<5;i++){cx.fillStyle=i<G.hits%5?'#ffc53a':'#2b3446';cx.beginPath();cx.arc(side/2-48+i*24,py+20,8,0,7);cx.fill()}
+      cx.fillStyle='#9ff7ff';cx.font='500 13px Lexend,sans-serif';cx.fillText(q.kind==='read'?'Short hand = hour':'Jump to the hour first!',side/2,py+56);cx.fillText(q.kind==='read'?'Long hand = minutes':'Then jump the rest.',side/2,py+74)
+    } else {cx.fillStyle='rgba(10,14,22,.86)';cx.fillRect(0,0,W,top);drawClock(64,top/2,46,q.clock);cx.textAlign='left';cx.fillStyle='#fff';cx.font='600 17px Lexend,sans-serif';cx.fillText(q.kind==='read'?'Blast this time!':`${q.d>0?'Forward':'Back'} ${Math.abs(q.d)} min`,128,top/2-8);cx.fillStyle='#9ff7ff';cx.font='500 14px Lexend,sans-serif';cx.fillText(q.kind==='read'?'Read the clock.':`from ${fmt(q.clock)}`,128,top/2+16)}};
+  const hud=()=>{const x0=side+16;cx.textAlign='left';cx.fillStyle='#ffc53a';cx.font='600 20px Lexend,sans-serif';cx.fillText(`${G.score}`,x0,top+30);cx.fillStyle='#9ff7ff';cx.font='500 14px Lexend,sans-serif';cx.fillText(`WAVE ${G.wave}${G.combo>1?`   COMBO x${G.combo}`:''}`,x0,top+50);
+    cx.textAlign='right';cx.font='22px sans-serif';cx.fillStyle='#ff5a7a';cx.fillText('♥'.repeat(Math.max(0,G.lives))+'♡'.repeat(Math.max(0,3-G.lives)),W-16,top+30);
+    setScore(`Score ${G.score}`)};
+  const drawShip=(x,y,tm)=>{cx.save();cx.translate(x,y);const fl=10+Math.sin(tm*40)*4+Math.random()*4;
+    cx.fillStyle='#ff9b3a';cx.beginPath();cx.moveTo(-9,20);cx.lineTo(0,20+fl*1.6);cx.lineTo(9,20);cx.fill();cx.fillStyle='#ffe066';cx.beginPath();cx.moveTo(-5,20);cx.lineTo(0,20+fl);cx.lineTo(5,20);cx.fill();
+    cx.fillStyle='#c9962f';cx.beginPath();cx.moveTo(0,-28);cx.lineTo(26,22);cx.lineTo(0,12);cx.lineTo(-26,22);cx.closePath();cx.fill();
+    cx.fillStyle='#e9eef5';cx.beginPath();cx.moveTo(0,-26);cx.lineTo(13,16);cx.lineTo(-13,16);cx.closePath();cx.fill();
+    cx.fillStyle='#3fd2ff';cx.beginPath();cx.ellipse(0,-4,5,9,0,0,7);cx.fill();cx.restore()};
+  let last=performance.now(),tm=0;
+  const frame=now=>{G.raf=requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;tm+=dt;
+    if(G.running){
+      if(G.keys.ArrowLeft||G.keys.a)ship.x=Math.max(.03,ship.x-dt*.9);if(G.keys.ArrowRight||G.keys.d)ship.x=Math.min(.97,ship.x+dt*.9);
+      G.cool-=dt;
+      if(!G.rocks.some(r=>r.alive)&&!G.wait)spawn();
+      G.bullets.forEach(b=>b.y-=760*dt);G.bullets=G.bullets.filter(b=>b.y>top-10);
+      G.rocks.forEach(r=>{if(!r.alive)return;r.y+=r.vy*dt;r.rot+=r.vr*dt;
+        G.bullets.forEach(b=>{if(!b.dead&&Math.hypot(b.x-r.x,b.y-r.y)<r.r){b.dead=true;r.alive=false;
+          if(r.right){G.combo++;const pts=100+50*(G.combo-1);G.score+=pts;G.hits++;boom(r.x,r.y,'#ffc53a',40);pop(r.x,r.y,`+${pts}`,'#ffc53a');G.shake=.25;
+            G.rocks.forEach(o=>{if(o.alive){o.alive=false;boom(o.x,o.y,'#8a7a6a',10)}});G.wait=true;setTimeout(()=>{G.wait=false},500);
+            if(G.hits%5===0){G.wave++;G.banner=`WAVE ${G.wave}`;G.bannerT=2.2;if(G.lives<3&&G.wave%2===1){G.lives++;pop(W-60,top+40,'+1 ♥','#ff5a7a')}}}
+          else{boom(r.x,r.y,'#ff5a4e',22);pop(r.x,r.y,'Not '+fmt(r.t),'#ff8a80');loseLife(`Not ${fmt(r.t)}! Look again.`)}}});
+        if(r.alive&&r.y-r.r>Hh-10){r.alive=false;if(r.right){G.rocks.forEach(o=>o.alive=false);loseLife(`Missed it! ${explain()}`);G.wait=true;setTimeout(()=>{G.wait=false},900)}}});
+      G.bullets=G.bullets.filter(b=>!b.dead);
+    }
+    G.parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.97;p.vy*=.97;p.life-=dt});G.parts=G.parts.filter(p=>p.life>0);
+    G.pops.forEach(p=>{p.y-=40*dt;p.life-=dt});G.pops=G.pops.filter(p=>p.life>0);
+    G.shake=Math.max(0,G.shake-dt);G.msgT-=dt;G.bannerT-=dt;
+    // draw
+    cx.save();if(G.shake>0)cx.translate((Math.random()-.5)*12*G.shake,(Math.random()-.5)*12*G.shake);
+    const g=cx.createLinearGradient(0,0,0,Hh);g.addColorStop(0,'#0a0f24');g.addColorStop(1,'#1c1238');cx.fillStyle=g;cx.fillRect(-10,-10,W+20,Hh+20);
+    stars.forEach(s=>{s.y+=dt*.04*s.z*(1+G.wave*.15);if(s.y>1)s.y=0;cx.fillStyle=`rgba(255,255,255,${.3+s.z*.7})`;cx.fillRect(s.x*W,s.y*Hh,s.z*2.2,s.z*2.2)});
+    G.rocks.forEach(r=>{if(!r.alive)return;cx.save();cx.translate(r.x,r.y);cx.save();cx.rotate(r.rot);cx.beginPath();r.pts.forEach((k,i)=>{const a=i/r.pts.length*6.283;cx[i?'lineTo':'moveTo'](Math.cos(a)*r.r*k,Math.sin(a)*r.r*k)});cx.closePath();
+      const rg=cx.createRadialGradient(-r.r*.3,-r.r*.3,2,0,0,r.r);rg.addColorStop(0,'#8b7a6b');rg.addColorStop(1,'#3e332b');cx.fillStyle=rg;cx.fill();cx.strokeStyle='#5d4f44';cx.lineWidth=3;cx.stroke();
+      cx.fillStyle='rgba(0,0,0,.25)';cx.beginPath();cx.arc(r.r*.35,r.r*.25,r.r*.16,0,7);cx.arc(-r.r*.4,r.r*.35,r.r*.1,0,7);cx.fill();cx.restore();
+      cx.font=`600 ${Math.round(r.r*.5)}px Lexend,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.lineWidth=5;cx.strokeStyle='#0a0f24';cx.strokeText(fmt(r.t),0,0);cx.fillStyle='#fff';cx.fillText(fmt(r.t),0,0);cx.restore()});
+    G.bullets.forEach(b=>{cx.fillStyle='#7dffb0';cx.shadowColor='#4ef08a';cx.shadowBlur=12;cx.fillRect(b.x-2.5,b.y-14,5,18);cx.shadowBlur=0});
+    G.parts.forEach(p=>{cx.globalAlpha=Math.max(0,p.life);cx.fillStyle=p.col;cx.fillRect(p.x-2,p.y-2,4,4)});cx.globalAlpha=1;
+    drawShip(side+(W-side)*ship.x,Hh-44,tm);
+    G.pops.forEach(p=>{cx.globalAlpha=Math.min(1,p.life);cx.fillStyle=p.col;cx.font='600 22px Lexend,sans-serif';cx.textAlign='center';cx.fillText(p.text,p.x,p.y)});cx.globalAlpha=1;
+    cx.restore();
+    mission();hud();
+    if(G.running&&G.bannerT>0){cx.globalAlpha=Math.min(1,G.bannerT);cx.fillStyle='#ffc53a';cx.font='600 48px Fraunces,Georgia,serif';cx.textAlign='center';cx.fillText(G.banner,side+(W-side)/2,top+(Hh-top)*.42);
+      cx.font='500 17px Lexend,sans-serif';cx.fillStyle='#fff';cx.fillText(G.wave===1?'Read the clocks (to 5 minutes)':G.wave===2?'Read the clocks (to the minute)':G.wave===3?'Jump forward in time':G.wave===4?'Jump back in time':'Mixed! Faster asteroids!',side+(W-side)/2,top+(Hh-top)*.42+32);cx.globalAlpha=1}
+    if(G.msgT>0){cx.globalAlpha=Math.min(1,G.msgT);cx.font='600 18px Lexend,sans-serif';const tw=cx.measureText(G.msg).width+28,mx=side+(W-side)/2;cx.fillStyle='rgba(60,10,16,.9)';cx.fillRect(mx-tw/2,Hh-120,tw,36);cx.fillStyle='#ffd0cc';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(G.msg,mx,Hh-102);cx.textBaseline='alphabetic';cx.globalAlpha=1}
+  };
+  G.raf=requestAnimationFrame(frame);
+  $('#blGo').onclick=()=>{$('#blOver').hidden=true;G.running=true;G.bannerT=2.2;cv.focus&&cv.focus()};
+}
+
+/* ---------- big movable clock tool ---------- */
+const TOOL={t:T(12,0),fives:false,digital:false};
+function keySVG(on){return `<svg viewBox="0 0 40 20" class="key${on?' on':''}" aria-hidden="true"><circle cx="9" cy="10" r="7" fill="none" stroke-width="4"/><path d="M16 10h22M30 10v6M36 10v5" fill="none" stroke-width="4" stroke-linecap="round"/></svg>`}
+const keysHave=()=>prog.work==null?0:Math.min(LEVELS.length,prog.work);
+function openTool(){
+  const o=$('#ctool');o.hidden=false;
+  const inLesson=!$('#play').hidden;
+  o.innerHTML=`<div class="ct-box" role="dialog" aria-label="Movable clock"><div class="ct-head"><h3>My clock</h3><button class="go ghost ct-x" id="ctClose">Close ✕</button></div>
+    <div class="ct-case"><svg viewBox="-110 -110 220 220" class="clock ct-clock" id="ctClk">${clockMarkup()}</svg></div>
+    <div class="ct-row"><label><input type="checkbox" id="ctF"${TOOL.fives?' checked':''}> 5-minute numbers</label><button class="tool" id="ctR">Reset to 12:00</button></div>
+    <p class="ct-note">Drag either hand. The other hand moves with it, just like a real clock.</p></div>`;
+  const svg=$('#ctClk');
+  const upd=()=>{setHands(svg,TOOL.t);showFives(svg,TOOL.fives)};
+  let drag=null;
+  const pos=e=>{const r=svg.getBoundingClientRect();const x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2);let a=Math.atan2(x,-y)*180/Math.PI;return{a:a<0?a+360:a,rf:Math.hypot(x,y)/(r.width/2)}};
+  const adiff=(x,y)=>{const d=Math.abs(x-y)%360;return d>180?360-d:d};
+  const grab=h=>{svg.querySelector('.hh').setAttribute('stroke-width',h==='h'?11:8);svg.querySelector('.mh').setAttribute('stroke-width',h==='m'?7:5)};
+  const mv=e=>{if(!drag)return;const {a}=pos(e);let d;if(drag==='m'){const m=Math.round(a/6)%60;d=m-M(TOOL.t);if(d<-30)d+=60;if(d>30)d-=60}else d=wrapD(Math.round(a*2)%720-norm(TOOL.t));if(d){TOOL.t+=d;upd()}};
+  svg.addEventListener('pointerdown',e=>{const {a,rf}=pos(e);const ha=(norm(TOOL.t)/60%12)*30,ma=M(TOOL.t)*6,dh=adiff(a,ha),dm=adiff(a,ma);drag=Math.abs(dh-dm)<20?(rf<.55?'h':'m'):(dh<dm?'h':'m');svg.setPointerCapture(e.pointerId);grab(drag);mv(e)});
+  svg.addEventListener('pointermove',mv);
+  const end=()=>{drag=null;grab(null)};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+  $('#ctF').onchange=e=>{TOOL.fives=e.target.checked;upd()};
+  $('#ctR').onclick=()=>{TOOL.t=T(12,0);upd()};
+  $('#ctClose').onclick=closeTool;o.onclick=e=>{if(e.target===o)closeTool()};
+  upd();
+}
+function closeTool(){const o=$('#ctool');o.hidden=true;o.innerHTML=''}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ctool').hidden)closeTool()});
+
+function peek(){const o=$('#ctool');o.hidden=false;const k=keysHave(),n=LEVELS.length;
+  o.innerHTML=`<div class="ct-box peek"><div class="ct-head"><h3>Peek into the game room</h3><button class="go ghost ct-x" id="ctClose">Close ✕</button></div>
+  <div class="pk-grid"><div class="pk"><b>\u{1F680} Time Blaster</b><span>Fly a spaceship and blast the asteroid with the right time. Survive wave after wave!</span></div>
+  <div class="pk"><b>↻ Time Machine</b><span>Pull the levers, warp through time, and keep your power cells charged.</span></div>
+  <div class="pk"><b>⏱ Speed Read</b><span>How many clocks can you read in 60 seconds?</span></div>
+  <div class="pk"><b>♠ Clock Match</b><span>A memory game. Match each clock to its time.</span></div></div>
+  <p class="keyline" style="justify-content:center">${Array.from({length:n},(_,i)=>keySVG(i<k)).join('')}</p><p style="text-align:center;margin:0">You have <b>${k} of ${n}</b> keys. Pass a level to earn the next key!</p></div>`;
+  $('#ctClose').onclick=closeTool;o.onclick=e=>{if(e.target===o)closeTool()}}
+/* shared canvas clock */
+function cvClock(cx,x,y,r,t){cx.save();cx.translate(x,y);cx.fillStyle='#9c6f1c';cx.beginPath();cx.arc(0,0,r+7,0,7);cx.fill();cx.fillStyle='#e9c46a';cx.beginPath();cx.arc(0,0,r+4,0,7);cx.fill();cx.fillStyle='#fffaf0';cx.beginPath();cx.arc(0,0,r,0,7);cx.fill();
+  cx.strokeStyle='#2a1d14';for(let i=0;i<60;i++){const a=i*Math.PI/30,b=i%5===0;cx.lineWidth=b?2.4:1;cx.beginPath();cx.moveTo(Math.sin(a)*r*(b?.84:.9),-Math.cos(a)*r*(b?.84:.9));cx.lineTo(Math.sin(a)*r*.96,-Math.cos(a)*r*.96);cx.stroke()}
+  cx.fillStyle='#2a1d14';cx.font=`600 ${Math.round(r*.24)}px Lexend,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';for(let i=1;i<=12;i++){const a=i*Math.PI/6;cx.fillText(i,Math.sin(a)*r*.68,-Math.cos(a)*r*.68+1)}
+  const hand=(ang,len,w,col)=>{cx.save();cx.rotate(ang);cx.strokeStyle=col;cx.lineWidth=w;cx.lineCap='round';cx.beginPath();cx.moveTo(0,len*.15);cx.lineTo(0,-len);cx.stroke();cx.restore()};
+  hand(((norm(t)/60)%12)*Math.PI/6,r*.48,r*.1,'#1f5fd6');hand(M(t)*Math.PI/30,r*.8,r*.06,'#d8342a');cx.fillStyle='#9c6f1c';cx.beginPath();cx.arc(0,0,r*.07,0,7);cx.fill();cx.textBaseline='alphabetic';cx.restore()}
+function timeQ(mode){
+  if(mode[0]==='r'){const h=R(1,12),m=mode==='r5'?5*R(0,11):R(0,59),t=T(h,m),near=Math.round(m/5)%12||12;
+    return{kind:'read',clock:t,ans:t,ch:choices(t,[T(Math.floor(m/5)||12,(h*5)%60),T(nextH(h),m),T(h,near),T(prevH(h),m)])}}
+  const s=T(R(1,12),pick([0,5,10,15,20,25,30,35,40,45,50,55,12,48])),d=(mode==='fwd'?1:-1)*pick([10,15,20,25,30,35,40,45,13,17,22,28]),E=s+d;
+  return{kind:mode,clock:s,d,ans:E,ch:choices(E,[s-d,T(H(s),M(E)),E+10,E-10])}}
+const pick3=q=>{let c=q.ch.filter(x=>norm(x)!==norm(q.ans)).slice(0,2);c.push(q.ans);return c.sort(()=>Math.random()-.5)};
+
+/* Clock Racer: drive through the gate with the right time */
+function racer(){
+  stopGame();
+  const GATES=8;
+  G={id:'racer',d:0,v:0,lane:1,lx:1,boost:0,spin:0,t:0,started:false,count:3.5,gate:0,gates:[],pops:[],msg:'',msgT:0,correct:0,done:false,keys:{},
+     rivals:[{name:'Gearbox',col:'#3fa7ff',d:0,lane:0,v:345},{name:'Sprocket',col:'#b07cff',d:0,lane:2,v:325}]};
+  show('game');
+  $('#gbox').innerHTML=`<div class="bl-wrap" id="rcWrap"><canvas id="rc" aria-label="Clock Racer game"></canvas>
+   <div class="bl-over" id="rcOver"><h2>Clock Racer</h2><p>Race Gearbox and Sprocket to the finish! Steer into the gate with the right time to get a turbo boost. The wrong gate makes you spin out.</p>
+   <div class="bl-keys"><span><kbd>←</kbd><kbd>→</kbd> to change lanes</span><span>or click a lane</span></div><button class="go" id="rcGo">Start your engine! \u{1F3CE}</button></div></div>`;
+  const cv=$('#rc'),cx=cv.getContext('2d'),wrap=$('#rcWrap');let W=0,Hh=0;
+  const size=()=>{const dpr=Math.min(2,devicePixelRatio||1);W=wrap.clientWidth;Hh=wrap.clientHeight;cv.width=W*dpr;cv.height=Hh*dpr;cv.style.width=W+'px';cv.style.height=Hh+'px';cx.setTransform(dpr,0,0,dpr,0,0)};
+  size();const rz=new ResizeObserver(size);rz.observe(wrap);
+  const modeFor=i=>i<3?'r5':'r1';
+  let at=0;for(let i=0;i<GATES;i++){const q=timeQ(modeFor(i));at+=q.kind==='read'?2800:5000;G.gates.push({at,q,ch:pick3(q),hit:false})}
+  const LEN=at+900;
+  const road=()=>{const rw=Math.min(W*.62,620);return{x0:(W-rw)/2,rw,lw:rw/3}};
+  const laneX=l=>{const r=road();return r.x0+r.lw*(l+.5)};
+  const SC=.55; // screen px per distance unit
+  const PY=()=>Hh-90;
+  const kd=e=>{if(!G.started||G.done)return;if(e.key==='ArrowLeft'||e.key==='a'){e.preventDefault();G.lane=Math.max(0,G.lane-1)}if(e.key==='ArrowRight'||e.key==='d'){e.preventDefault();G.lane=Math.min(2,G.lane+1)}};
+  const pd=e=>{if(!G.started||G.done)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,rd=road();const l=Math.floor((x-rd.x0)/rd.lw);if(l>=0&&l<=2)G.lane=l;else G.lane=x<W/2?Math.max(0,G.lane-1):Math.min(2,G.lane+1)};
+  addEventListener('keydown',kd);cv.addEventListener('pointerdown',pd);
+  G.cleanup=()=>{removeEventListener('keydown',kd);cancelAnimationFrame(G.raf);rz.disconnect()};
+  const kart=(x,y,col,spin,boost,tm)=>{cx.save();cx.translate(x,y);cx.rotate(spin);
+    if(boost>0){const f=14+Math.random()*10;cx.fillStyle='#ff9b3a';cx.beginPath();cx.moveTo(-12,30);cx.lineTo(-6,30+f);cx.lineTo(0,30);cx.lineTo(6,30+f);cx.lineTo(12,30);cx.fill();cx.fillStyle='#ffe066';cx.beginPath();cx.moveTo(-8,30);cx.lineTo(-4,30+f*.6);cx.lineTo(0,30);cx.lineTo(4,30+f*.6);cx.lineTo(8,30);cx.fill()}
+    cx.fillStyle='#111';[[-22,-20],[14,-20],[-22,12],[14,12]].forEach(([a,b])=>{cx.fillRect(a,b,8,16)});
+    cx.fillStyle=col;cx.beginPath();cx.roundRect(-16,-30,32,60,10);cx.fill();cx.fillStyle='rgba(255,255,255,.35)';cx.fillRect(-3,-30,6,60);
+    cx.fillStyle='#1b1b1b';cx.beginPath();cx.roundRect(-11,-8,22,16,5);cx.fill();cx.fillStyle='#ffc53a';cx.beginPath();cx.arc(0,0,7,0,7);cx.fill();cx.fillStyle='#222';cx.fillRect(-12,26,24,5);cx.restore()};
+  const pop=(x,y,text,col)=>G.pops.push({x,y,text,col,life:1.2});
+  const place=()=>1+G.rivals.filter(r=>r.d>G.d).length;
+  const ord=n=>n+(['th','st','nd','rd'][n]||'th');
+  let last=performance.now();
+  const frame=now=>{G.raf=requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;
+    if(G.started&&!G.done){
+      if(G.count>0){G.count-=dt}else{
+        G.t+=dt;
+        const target=G.spin>0?110:G.boost>0?560:330;G.v+=(target-G.v)*Math.min(1,dt*(G.spin>0?6:2.2));
+        G.d+=G.v*dt;G.boost-=dt;G.spin-=dt;
+        G.rivals.forEach(r=>{r.d+=(r.v+Math.sin(G.t*.7+r.v)*25)*dt;r.d=Math.min(r.d,LEN+400)});
+        const g=G.gates[G.gate];
+        if(g&&G.d>=g.at){g.hit=true;const ok=norm(g.ch[G.lane])===norm(g.q.ans);
+          if(ok){G.boost=3;G.correct++;pop(laneX(G.lane),PY()-60,'TURBO!','#ffc53a')}
+          else{G.spin=1.3;G.msg=g.q.kind==='read'?`Spin out! The clock showed ${fmt(g.q.ans)}.`:`Spin out! ${fmt(g.q.clock)} ${g.q.d>0?'+':'−'} ${Math.abs(g.q.d)} min = ${fmt(g.q.ans)}`;G.msgT=3;pop(laneX(G.lane),PY()-60,'Oops!','#ff8a80')}
+          G.gate++}
+        if(G.d>=LEN){G.done=true;const p=place(),tt=G.t.toFixed(1);setTimeout(()=>gameOver(p===1?'\u{1F3C6} You won the race!':`You finished ${ord(p)}!`,`Time: <b>${tt} s</b> · Turbo gates: <b>${G.correct} of ${GATES}</b>`,'racer',+tt,true),900)}
+      }
+    }
+    G.lx+=(G.lane-G.lx)*Math.min(1,dt*10);
+    G.pops.forEach(p=>{p.y-=50*dt;p.life-=dt});G.pops=G.pops.filter(p=>p.life>0);G.msgT-=dt;
+    // draw world
+    const rd=road(),off=(G.d*SC)%80;
+    cx.fillStyle='#3f8a3a';cx.fillRect(0,0,W,Hh);
+    for(let y=-80;y<Hh+80;y+=40){cx.fillStyle=((Math.floor((y-off*2+4000)/40))%2)?'#46953f':'#3f8a3a';cx.fillRect(0,y+off%40,W,40)}
+    // trees
+    for(let i=-2;i<14;i++){const y=i*120+(G.d*SC)%120;[rd.x0-60,rd.x0+rd.rw+60,rd.x0-150,rd.x0+rd.rw+150].forEach((x,k)=>{if(x<-30||x>W+30)return;const yy=y+(k%2)*60;cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.arc(x+6,yy+6,22,0,7);cx.fill();cx.fillStyle=k<2?'#2d6b2a':'#367a31';cx.beginPath();cx.arc(x,yy,22,0,7);cx.fill();cx.fillStyle='#4fa847';cx.beginPath();cx.arc(x-6,yy-6,10,0,7);cx.fill()})}
+    cx.fillStyle='#4a4f5a';cx.fillRect(rd.x0,0,rd.rw,Hh);
+    for(let y=-40;y<Hh;y+=40){cx.fillStyle=(Math.floor((y+off+4000)/40)%2)?'#e8e8e8':'#d8342a';cx.fillRect(rd.x0-10,y+off%40,10,40);cx.fillRect(rd.x0+rd.rw,y+off%40,10,40)}
+    cx.fillStyle='rgba(255,255,255,.7)';for(let l=1;l<3;l++)for(let y=-60;y<Hh;y+=60)cx.fillRect(rd.x0+rd.lw*l-3,y+off%60,6,32);
+    // finish line
+    const fy=PY()-(LEN-G.d)*SC;if(fy>-40&&fy<Hh){for(let i=0;i<12;i++)for(let j=0;j<2;j++){cx.fillStyle=(i+j)%2?'#111':'#fff';cx.fillRect(rd.x0+i*rd.rw/12,fy+j*12,rd.rw/12,12)}}
+    // gates
+    G.gates.forEach((g,i)=>{const y=PY()-(g.at-G.d)*SC;if(y<-80||y>Hh+40)return;
+      cx.fillStyle='#c9962f';cx.fillRect(rd.x0-14,y-46,rd.rw+28,10);cx.fillRect(rd.x0-14,y-46,10,56);cx.fillRect(rd.x0+rd.rw+4,y-46,10,56);
+      g.ch.forEach((c,l)=>{const x=laneX(l);const right=norm(c)===norm(g.q.ans);const col=g.hit?(right?'#1d7a45':'#5b2020'):'#18202c';
+        cx.fillStyle=col;cx.beginPath();cx.roundRect(x-rd.lw*.4,y-36,rd.lw*.8,34,8);cx.fill();cx.strokeStyle='#3fd2ff';cx.lineWidth=2;cx.stroke();
+        cx.fillStyle='#fff';cx.font=`600 ${Math.min(24,rd.lw*.2)}px Lexend,sans-serif`;cx.textAlign='center';cx.fillText(fmt(c),x,y-12)})});
+    // rivals and player
+    G.rivals.forEach(r=>{const y=PY()-(r.d-G.d)*SC;if(y>-60&&y<Hh+60){kart(laneX(r.lane),y,r.col,0,0);cx.fillStyle='#fff';cx.font='500 12px Lexend,sans-serif';cx.textAlign='center';cx.fillText(r.name,laneX(r.lane),y+46)}});
+    const r0=road();kart(r0.x0+r0.lw*(G.lx+.5),PY(),'#d8342a',G.spin>0?G.spin*9:0,G.boost);
+    G.pops.forEach(p=>{cx.globalAlpha=Math.min(1,p.life);cx.fillStyle=p.col;cx.font='600 28px Lexend,sans-serif';cx.textAlign='center';cx.fillText(p.text,p.x,p.y)});cx.globalAlpha=1;
+    // HUD: mission
+    const g=G.gates[G.gate];
+    const pw=Math.min(230,rd.x0-16);
+    if(g&&pw>140){cx.fillStyle='rgba(10,14,22,.85)';cx.beginPath();cx.roundRect(10,10,pw,g.q.kind==='read'?220:270,14);cx.fill();cx.strokeStyle='#c9962f';cx.lineWidth=2;cx.stroke();
+      cx.textAlign='center';cx.fillStyle='#c9962f';cx.font='500 13px Lexend,sans-serif';cx.fillText(`GATE ${G.gate+1} OF ${GATES}`,10+pw/2,32);
+      const gy=g.q.kind==='read'?250:296;cx.fillStyle='rgba(10,14,22,.85)';cx.beginPath();cx.roundRect(10,gy-24,pw,118,14);cx.fill();cx.strokeStyle='#c9962f';cx.stroke();cx.fillStyle='#c9962f';cx.font='500 13px Lexend,sans-serif';cx.fillText('GATES AHEAD',10+pw/2,gy-4);['Left','Middle','Right'].forEach((n,l)=>{cx.fillStyle=l===G.lane?'#ffc53a':'#fff';cx.font=`${l===G.lane?600:500} 17px Lexend,sans-serif`;cx.fillText(`${n}: ${fmt(g.ch[l])}${l===G.lane?'  \u25C0':''}`,10+pw/2,gy+22+l*24)});
+      cx.fillStyle='#fff';cx.font='600 16px Lexend,sans-serif';cx.fillText(g.q.kind==='read'?'Drive through this time':'Where do you land?',10+pw/2,54);
+      cvClock(cx,10+pw/2,134,62,g.q.clock);
+      if(g.q.kind!=='read'){cx.fillStyle=g.q.d>0?'#4ef08a':'#3fd2ff';cx.font='600 19px Lexend,sans-serif';cx.fillText(`${g.q.d>0?'Forward':'Back'} ${Math.abs(g.q.d)} min`,10+pw/2,232);cx.fillStyle='#9ff7ff';cx.font='500 14px Lexend,sans-serif';cx.fillText(`from ${fmt(g.q.clock)}`,10+pw/2,254)}}
+    else if(g){cx.fillStyle='rgba(10,14,22,.85)';cx.fillRect(0,0,W,96);cvClock(cx,50,48,36,g.q.clock);cx.textAlign='left';cx.fillStyle='#fff';cx.font='600 15px Lexend,sans-serif';cx.fillText(g.q.kind==='read'?'Drive through this time':`${g.q.d>0?'Forward':'Back'} ${Math.abs(g.q.d)} min from ${fmt(g.q.clock)}`,100,44)}
+    // HUD right: place, speed, progress
+    const hx=W-10-Math.min(210,W-rd.x0-rd.rw-16);
+    if(W-rd.x0-rd.rw>150){const bw=W-10-hx;cx.fillStyle='rgba(10,14,22,.85)';cx.beginPath();cx.roundRect(hx,10,bw,170,14);cx.fill();cx.strokeStyle='#c9962f';cx.stroke();
+      cx.textAlign='center';cx.fillStyle='#ffc53a';cx.font='600 40px Fraunces,Georgia,serif';cx.fillText(ord(place()),hx+bw/2,58);
+      cx.fillStyle='#9ff7ff';cx.font='500 14px Lexend,sans-serif';cx.fillText(`${Math.round(G.v/3)} mph`,hx+bw/2,84);cx.fillText(`${G.t.toFixed(1)} s`,hx+bw/2,104);
+      const pr=Math.min(1,G.d/LEN);cx.fillStyle='#2b3446';cx.fillRect(hx+16,130,bw-32,10);cx.fillStyle='#d8342a';cx.fillRect(hx+16,130,(bw-32)*pr,10);
+      G.rivals.forEach(r=>{cx.fillStyle=r.col;cx.beginPath();cx.arc(hx+16+(bw-32)*Math.min(1,r.d/LEN),135,5,0,7);cx.fill()});
+      cx.fillStyle='#fff';cx.font='500 12px Lexend,sans-serif';cx.fillText('START          FINISH',hx+bw/2,160)}
+    setScore(`${ord(place())} place`);
+    if(G.msgT>0){cx.globalAlpha=Math.min(1,G.msgT);cx.font='600 18px Lexend,sans-serif';const tw=cx.measureText(G.msg).width+28;cx.fillStyle='rgba(60,10,16,.92)';cx.fillRect(W/2-tw/2,Hh-40,tw,32);cx.fillStyle='#ffd0cc';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(G.msg,W/2,Hh-24);cx.textBaseline='alphabetic';cx.globalAlpha=1}
+    if(G.started&&G.count>0){const n=Math.ceil(G.count-.5);cx.fillStyle=n>0?'#ffc53a':'#4ef08a';cx.font='700 96px Fraunces,Georgia,serif';cx.textAlign='center';cx.fillText(n>0?n:'GO!',W/2,Hh*.45)}
+  };
+  G.raf=requestAnimationFrame(frame);
+  $('#rcGo').onclick=()=>{$('#rcOver').hidden=true;G.started=true};
+}
+
+/* Clockwork Quest: battle clockwork robots with correct answers */
+function quest(){
+  stopGame();
+  const FOES=[{name:'Tick-Tock Bot',hp:60,mode:'r5',col:'#8193ab',atk:16},{name:'Minute Gremlin',hp:70,mode:'r1',col:'#5aa06a',atk:16},{name:'Forward Golem',hp:80,mode:'fwd',col:'#b0703a',atk:18},{name:'Rewind Wraith',hp:80,mode:'back',col:'#8a64c8',atk:18},{name:'The Clockwork King',hp:150,mode:'mix',col:'#d4a443',atk:22,boss:true}];
+  G={id:'quest',stage:0,hp:100,max:100,dmg:20,armor:0,combo:0,gears:0,potions:0,busy:false,fx:[],pops:[],hero:{dx:0,flash:0},foe:{dx:0,flash:0,dead:0},eHp:0,eMax:0,t:0};
+  show('game');
+  $('#gbox').innerHTML=`<div class="qs" id="qs"><div class="qs-stage" id="qsWrap"><canvas id="qsc" aria-label="Clockwork Quest battle"></canvas></div>
+    <div class="qs-panel" id="qsPanel"></div>
+    <div class="bl-over" id="qsOver"><h2>Clockwork Quest</h2><p>The Clockwork King’s robots have taken over the clock tower! Answer correctly to attack. A wrong answer lets the robot strike back.</p><p style="font-size:15px;color:#9ff7ff">Beat 4 robots and the King. Spend gears on upgrades between battles.</p><button class="go" id="qsGo">Begin the quest ⚔️</button></div></div>`;
+  const cv=$('#qsc'),cx=cv.getContext('2d'),wrap=$('#qsWrap');let W=0,Hh=0;
+  const size=()=>{const dpr=Math.min(2,devicePixelRatio||1);W=wrap.clientWidth;Hh=wrap.clientHeight;cv.width=W*dpr;cv.height=Hh*dpr;cv.style.width=W+'px';cv.style.height=Hh+'px';cx.setTransform(dpr,0,0,dpr,0,0)};
+  size();const rz=new ResizeObserver(size);rz.observe(wrap);
+  G.cleanup=()=>{cancelAnimationFrame(G.raf);rz.disconnect()};
+  const foe=()=>FOES[G.stage];
+  const pop=(x,y,text,col,big)=>G.pops.push({x,y,text,col,life:1.3,big});
+  const sparks=(x,y,col)=>{for(let i=0;i<22;i++){const a=Math.random()*6.28,v=80+Math.random()*220;G.fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,life:.7,col})}};
+  const panel=html=>{$('#qsPanel').innerHTML=html};
+  const rb=()=>{const e=document.querySelector('.qs-bars');if(e)e.outerHTML=bars()};
+  const bars=()=>`<div class="qs-bars"><div><b>You</b><div class="hp"><i style="width:${Math.max(0,G.hp/G.max*100)}%"></i></div><span>${Math.max(0,G.hp)}/${G.max}</span></div><div class="qs-gears">⚙️ ${G.gears} gears${G.potions?` · \u{1F9EA} ${G.potions}`:''}</div><div><b>${foe().name}</b><div class="hp foe"><i style="width:${Math.max(0,G.eHp/G.eMax*100)}%"></i></div><span>${Math.max(0,G.eHp)}/${G.eMax}</span></div></div>`;
+  const startBattle=()=>{const f=foe();G.eHp=f.hp;G.eMax=f.hp;G.foe.dead=0;G.combo=0;pop(W*.5,Hh*.35,f.boss?'BOSS BATTLE!':`Battle ${G.stage+1}: ${f.name}`,'#ffc53a',true);ask()};
+  const ask=()=>{const f=foe();const mode=f.mode==='mix'?pick(['r1','fwd','back']):f.mode;const q=timeQ(mode);G.q=q;G.busy=false;
+    panel(`${bars()}<div class="qs-q"><svg viewBox="-110 -110 220 220" class="clock qs-clock" id="qsClk">${clockMarkup()}</svg><div class="qs-ask"><div class="q">${q.kind==='read'?'What time is it? Pick it to attack!':`It is <strong>${fmt(q.clock)}</strong>. ${q.d>0?'Go forward':'Go back'} <strong>${Math.abs(q.d)} minutes</strong>. Where do you land?`}</div>
+      <div class="choices qs-ch">${q.ch.map(c=>`<button class="choice" data-t="${norm(c)}">${fmt(c)}</button>`).join('')}</div>${G.potions&&G.hp<G.max?`<button class="tool" id="qsPot">\u{1F9EA} Drink a potion (+40 HP)</button>`:''}<div id="qsMsg"></div></div></div>`);
+    setHands($('#qsClk'),q.clock);
+    if($('#qsPot'))$('#qsPot').onclick=()=>{G.potions--;G.hp=Math.min(G.max,G.hp+40);pop(W*.25,Hh*.4,'+40 HP','#4ef08a');ask()};
+    document.querySelectorAll('.qs-ch .choice').forEach(b=>b.onclick=()=>{if(G.busy)return;G.busy=true;const ok=+b.dataset.t===norm(q.ans);b.classList.add(ok?'yes':'no');
+      if(ok){G.combo++;const dmg=G.dmg+(G.combo-1)*5;G.hero.dx=1;setTimeout(()=>{G.eHp-=dmg;G.foe.flash=.35;sparks(W*.72,Hh*.55,'#ffc53a');pop(W*.72,Hh*.3,`-${dmg}${G.combo>1?` (combo x${G.combo})`:''}`,'#ffc53a');G.gears+=10;rb();
+          if(G.eHp<=0){G.foe.dead=.01;G.gears+=50;setTimeout(win,1300)}else setTimeout(ask,900)},260)}
+      else{document.querySelector(`.qs-ch .choice[data-t="${norm(q.ans)}"]`).classList.add('yes');G.combo=0;
+        $('#qsMsg').innerHTML=`<div class="fb coach pop" style="margin-top:8px"><b>${foe().name} strikes!</b>${q.kind==='read'?`The clock shows ${fmt(q.ans)}. Short hand for the hour, long hand counts by 5s.`:`${fmt(q.clock)} ${q.d>0?'+':'−'} ${Math.abs(q.d)} min = ${fmt(q.ans)}. Jump to the hour first, then the rest.`}</div>`;
+        setTimeout(()=>{G.foe.dx=1;setTimeout(()=>{const hit=Math.max(4,foe().atk-G.armor);G.hp-=hit;G.hero.flash=.35;sparks(W*.28,Hh*.55,'#ff5a4e');pop(W*.28,Hh*.3,`-${hit}`,'#ff8a80');rb();
+          if(G.hp<=0){setTimeout(()=>gameOver('The robots won this time!',`You beat <b>${G.stage}</b> of ${FOES.length} robots and collected <b>${G.gears}</b> gears.`,'quest',G.stage),1100)}else setTimeout(ask,2200)},260)},700)}});
+  };
+  const win=()=>{if(G.stage===FOES.length-1){return gameOver('\u{1F451} You saved the clock tower!',`You beat the Clockwork King with <b>${G.hp}</b> HP left and <b>${G.gears}</b> gears.`,'quest',FOES.length)}
+    const items=[{id:'sword',name:'⚔️ Sharper sword',info:'+10 attack',cost:60,go:()=>G.dmg+=10},{id:'shield',name:'\u{1F6E1}️ Gear shield',info:'Robots hit 5 less',cost:60,go:()=>G.armor+=5},{id:'potion',name:'\u{1F9EA} Potion',info:'Heals 40 HP in battle',cost:30,go:()=>G.potions++},{id:'heart',name:'❤️ Big heart',info:'+20 max HP, full heal',cost:80,go:()=>{G.max+=20;G.hp=G.max}}];
+    const draw=()=>panel(`${bars()}<div class="qs-shop"><h3>Victory! ${foe().name} is defeated.</h3><p>Spend your gears at the tinker shop:</p><div class="qs-items">${items.map(it=>`<button class="qs-item" data-i="${it.id}"${G.gears<it.cost?' disabled':''}><b>${it.name}</b><span>${it.info}</span><em>⚙️ ${it.cost}</em></button>`).join('')}</div><button class="go next" id="qsNext">Next battle: ${FOES[G.stage+1].name} →</button></div>`);
+    const wire=()=>{document.querySelectorAll('.qs-item').forEach(b=>b.onclick=()=>{const it=items.find(x=>x.id===b.dataset.i);if(G.gears<it.cost)return;G.gears-=it.cost;it.go();draw();wire()});$('#qsNext').onclick=()=>{G.stage++;startBattle()}};
+    draw();wire()};
+  // drawing
+  const hero=(x,y,tm)=>{const b=Math.sin(tm*3)*3;cx.save();cx.translate(x+G.hero.dx*W*.28,y+b);if(G.hero.flash>0){cx.globalAlpha=.6+.4*Math.sin(tm*60)}
+    cx.fillStyle='rgba(0,0,0,.25)';cx.beginPath();cx.ellipse(0,70-b,40,10,0,0,7);cx.fill();
+    cx.fillStyle='#2f4a7a';cx.fillRect(-18,20,14,46);cx.fillRect(4,20,14,46);
+    cx.fillStyle='#c9d3e0';cx.beginPath();cx.roundRect(-26,-30,52,58,10);cx.fill();cx.fillStyle='#d8342a';cx.fillRect(-26,-6,52,8);
+    cx.fillStyle='#c9d3e0';cx.beginPath();cx.arc(0,-50,24,0,7);cx.fill();cx.fillStyle='#1b2233';cx.fillRect(-14,-54,28,8);cx.fillStyle='#d8342a';cx.beginPath();cx.moveTo(0,-74);cx.quadraticCurveTo(22,-92,30,-70);cx.quadraticCurveTo(14,-78,0,-74);cx.fill();
+    cx.save();cx.translate(30,-6);cx.rotate(G.hero.dx>0?.9:-.5);cx.fillStyle='#e9eef5';cx.fillRect(-4,-70,8,70);cx.fillStyle='#c9962f';cx.fillRect(-14,-4,28,7);cx.fillRect(-3,3,6,16);cx.restore();
+    cx.fillStyle='#c9962f';cx.beginPath();cx.arc(-30,4,20,0,7);cx.fill();cx.fillStyle='#fffaf0';cx.beginPath();cx.arc(-30,4,13,0,7);cx.fill();cx.strokeStyle='#d8342a';cx.lineWidth=2;cx.beginPath();cx.moveTo(-30,4);cx.lineTo(-30,-5);cx.moveTo(-30,4);cx.lineTo(-24,4);cx.stroke();
+    cx.restore()};
+  const robot=(x,y,tm,f)=>{if(G.foe.dead>.9)return;const s=f.boss?1.35:1,b=Math.sin(tm*2.4+1)*4;cx.save();cx.translate(x-G.foe.dx*W*.28,y+b);cx.scale(s,s);
+    if(G.foe.dead>0){cx.globalAlpha=Math.max(0,1-G.foe.dead);cx.rotate(G.foe.dead*1.2)}
+    if(G.foe.flash>0)cx.filter='brightness(2.2)';
+    cx.fillStyle='rgba(0,0,0,.25)';cx.beginPath();cx.ellipse(0,66-b,46,10,0,0,7);cx.fill();
+    cx.save();cx.translate(-38,-6);cx.rotate(tm*1.5);cx.fillStyle='#8a6418';for(let i=0;i<8;i++){cx.rotate(Math.PI/4);cx.fillRect(-4,-22,8,8)}cx.beginPath();cx.arc(0,0,16,0,7);cx.fill();cx.restore();
+    cx.fillStyle='#4a4f5a';cx.fillRect(-22,24,14,40);cx.fillRect(8,24,14,40);
+    cx.fillStyle=f.col;cx.beginPath();cx.roundRect(-34,-34,68,62,10);cx.fill();cx.fillStyle='rgba(0,0,0,.18)';cx.fillRect(-34,10,68,18);
+    cx.fillStyle='#fffaf0';cx.beginPath();cx.arc(0,-4,14,0,7);cx.fill();cx.strokeStyle='#2a1d14';cx.lineWidth=2.5;cx.beginPath();cx.moveTo(0,-4);cx.lineTo(Math.sin(tm*4)*10,-4-Math.cos(tm*4)*10);cx.stroke();
+    cx.fillStyle=f.col;cx.beginPath();cx.roundRect(-26,-74,52,38,8);cx.fill();cx.fillStyle='#111';cx.fillRect(-20,-64,40,16);
+    const glow=.6+.4*Math.sin(tm*5);cx.fillStyle=`rgba(255,${f.boss?200:60},60,${glow})`;cx.fillRect(-16,-60,10,8);cx.fillRect(6,-60,10,8);
+    cx.strokeStyle='#4a4f5a';cx.lineWidth=3;cx.beginPath();cx.moveTo(0,-74);cx.lineTo(0,-88);cx.stroke();cx.fillStyle='#ff5a4e';cx.beginPath();cx.arc(0,-90,5,0,7);cx.fill();
+    if(f.boss){cx.fillStyle='#ffc53a';cx.beginPath();cx.moveTo(-26,-74);cx.lineTo(-26,-96);cx.lineTo(-13,-84);cx.lineTo(0,-102);cx.lineTo(13,-84);cx.lineTo(26,-96);cx.lineTo(26,-74);cx.fill()}
+    cx.fillStyle=f.col;cx.fillRect(34,-28,12,34);cx.fillStyle='#4a4f5a';cx.beginPath();cx.arc(40,10,9,0,7);cx.fill();
+    cx.restore()};
+  let last=performance.now();
+  const frame=now=>{G.raf=requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;G.t+=dt;
+    G.hero.dx=Math.max(0,G.hero.dx-dt*3.2);G.foe.dx=Math.max(0,G.foe.dx-dt*3.2);G.hero.flash-=dt;G.foe.flash-=dt;if(G.foe.dead>0)G.foe.dead+=dt*.9;
+    G.fx.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=300*dt;p.life-=dt});G.fx=G.fx.filter(p=>p.life>0);G.pops.forEach(p=>{p.y-=36*dt;p.life-=dt});G.pops=G.pops.filter(p=>p.life>0);
+    // castle scene
+    const g=cx.createLinearGradient(0,0,0,Hh);g.addColorStop(0,'#28335a');g.addColorStop(1,'#5a4a7a');cx.fillStyle=g;cx.fillRect(0,0,W,Hh);
+    cx.fillStyle='rgba(255,240,200,.8)';cx.beginPath();cx.arc(W*.86,Hh*.18,22,0,7);cx.fill();
+    cx.fillStyle='#1f2540';for(let i=0;i<8;i++){const x=i*W/7-20,h=Hh*(.35+((i*37)%5)/20);cx.fillRect(x,Hh*.78-h,W/9,h);for(let k=0;k<4;k++)cx.fillRect(x+k*W/36,Hh*.78-h-12,W/72,12)}
+    cx.fillStyle='#3b2f4f';cx.fillRect(W*.44,Hh*.12,W*.12,Hh*.7);cvClock(cx,W*.5,Hh*.24,Math.min(34,W*.035),T(11,58));
+    cx.fillStyle='#4b3b2a';cx.fillRect(0,Hh*.78,W,Hh*.22);cx.fillStyle='#5d4a35';for(let x=0;x<W;x+=60)cx.fillRect(x+((Math.floor(x/60))%2)*30,Hh*.78+12,40,10);
+    const gy=Hh*.78-70;hero(W*.26,gy,G.t);if(G.stage<FOES.length)robot(W*.74,gy,G.t,FOES[G.stage]);
+    G.fx.forEach(p=>{cx.globalAlpha=Math.max(0,p.life/.7);cx.fillStyle=p.col;cx.fillRect(p.x-3,p.y-3,6,6)});cx.globalAlpha=1;
+    G.pops.forEach(p=>{cx.globalAlpha=Math.min(1,p.life);cx.textAlign='center';cx.font=`${p.big?'600 34px Fraunces,Georgia,serif':'600 26px Lexend,sans-serif'}`;cx.lineWidth=5;cx.strokeStyle='rgba(0,0,0,.6)';cx.strokeText(p.text,p.x,p.y);cx.fillStyle=p.col;cx.fillText(p.text,p.x,p.y)});cx.globalAlpha=1;
+    setScore(`⚙️ ${G.gears}`)};
+  G.raf=requestAnimationFrame(frame);
+  $('#qsGo').onclick=()=>{$('#qsOver').hidden=true;startBattle()};
+}
+
+home();
+}
+</script>
+
+</html>
